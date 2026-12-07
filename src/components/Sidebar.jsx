@@ -1,8 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { getMe } from '../services/api';
 import { LayoutGrid, Users, Bell, ChartColumn, SlidersHorizontal, ChevronDown, LogOut } from 'lucide-react';
 import Brand from './Brand';
 import Avatar from './Avatar';
-import { admin } from '../data/overview';
+
 
 // Figma: Sidebar 248 wide. Only Overview opens a page; the others are placeholders.
 const items = [
@@ -15,6 +17,14 @@ const items = [
 
 export default function Sidebar({ active }) {
   const navigate = useNavigate();
+  const [admin, setAdmin] = useState(null);
+
+useEffect(() => {
+  getMe()
+    .then(setAdmin)
+    .catch((err) => console.error('Failed to load admin:', err));
+}, []);
+
   const base = 'relative flex items-center gap-sm h-[44px] px-md rounded-md text-label text-left w-full';
   return (
     <aside className="w-[248px] shrink-0 sticky top-0 h-screen flex flex-col gap-lg py-lg px-md border-r border-default bg-canvas">
@@ -31,10 +41,16 @@ export default function Sidebar({ active }) {
         ))}
       </nav>
       <div className="flex items-center gap-sm px-sm">
-        <Avatar name={admin.name} />
+<Avatar name={admin?.name || 'Admin'} />
         <div className="flex-1 min-w-0 leading-tight">
-          <p className="text-label text-primary">{admin.name}</p>
-          <p className="text-caption text-secondary truncate">{admin.role} · {admin.company}</p>
+<p className="text-label text-primary">
+  {admin?.name || 'Loading...'}
+</p>
+
+<p className="text-caption text-secondary truncate">
+  {admin?.role === 'ADMIN' ? 'Fleet manager' : admin?.role || ''}
+  {admin?.companyName ? ` · ${admin.companyName}` : ''}
+</p>
         </div>
         <button type="button" onClick={() => navigate('/login')} aria-label="Sign out" className="text-secondary hover:text-primary"><LogOut size={18} /></button>
       </div>
