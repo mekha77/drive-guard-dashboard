@@ -32,6 +32,13 @@ export async function getTrips() {
 export async function getTripEvents(tripId) {
   return apiRequest(`/trips/${tripId}/events`);
 }
+// GET /drivers?search=&view= returns { drivers: [...], total }.
+// view is all | high_risk | on_road; anything else falls back to all on the server.
+export async function getDrivers({ search = '', view = 'all' } = {}) {
+  const params = new URLSearchParams({ search, view });
+  return apiRequest(`/drivers?${params.toString()}`);
+}
+
 export async function getOverview() {
   return apiRequest('/dashboard/overview');
 }

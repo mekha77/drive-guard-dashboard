@@ -6,6 +6,8 @@ import ResetPassword from './pages/ResetPassword';
 import Overview from './pages/Overview';
 import OverviewEmpty from './pages/OverviewEmpty';
 import OverviewLoading from './pages/OverviewLoading';
+import Drivers from './pages/Drivers';
+import Alerts from './pages/Alerts';
 
 // Create each page file in src/pages/ first (guide, step 4).
 export default function App() {
@@ -20,6 +22,9 @@ export default function App() {
         <Route path="/overview" element={<Overview />} />
         <Route path="/overview/empty" element={<OverviewEmpty />} />
         <Route path="/overview/loading" element={<OverviewLoading />} />
+        <Route path="/drivers" element={<Drivers />} />
+        <Route path="/drivers/error" element={<Drivers forceError />} />
+        <Route path="/alerts" element={<Alerts />} />
       </Routes>
     </BrowserRouter>
   );

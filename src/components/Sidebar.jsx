@@ -9,8 +9,8 @@ import Avatar from './Avatar';
 // Figma: Sidebar 248 wide. Only Overview opens a page; the others are placeholders.
 const items = [
   { key: 'overview', label: 'Overview', Icon: LayoutGrid, to: '/overview' },
-  { key: 'drivers', label: 'Drivers', Icon: Users },
-  { key: 'alerts', label: 'Alerts', Icon: Bell },
+  { key: 'drivers', label: 'Drivers', Icon: Users, to: '/drivers' },
+  { key: 'alerts', label: 'Alerts', Icon: Bell, to: '/alerts' },
   { key: 'reports', label: 'Reports', Icon: ChartColumn },
   { key: 'settings', label: 'Settings', Icon: SlidersHorizontal, chevron: true },
 ];
@@ -33,6 +33,10 @@ useEffect(() => {
         {items.map(({ key, label, Icon, to, chevron }) => key === active ? (
           <NavLink key={key} to={to} className={`${base} bg-raised text-primary before:absolute before:left-0 before:top-[10px] before:bottom-[10px] before:w-[3px] before:rounded-full before:bg-accent`}>
             <Icon size={18} />{label}
+          </NavLink>
+        ) : to ? (
+          <NavLink key={key} to={to} className={`${base} text-secondary hover:bg-raised hover:text-primary`}>
+            <Icon size={18} />{label}{chevron && <ChevronDown size={16} className="ml-auto" />}
           </NavLink>
         ) : (
           <button key={key} type="button" className={`${base} text-secondary hover:bg-raised hover:text-primary`}>
