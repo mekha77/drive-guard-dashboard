@@ -12,7 +12,7 @@ const sizes = {
 export default function Button({ variant = 'primary', size = 'default', className = '', ...props }) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-xs text-body-strong
+      className={`inline-flex items-center justify-center gap-xs whitespace-nowrap text-body-strong
         disabled:opacity-50 disabled:cursor-not-allowed ${styles[variant]} ${sizes[size]} ${className}`}
       {...props}
     />

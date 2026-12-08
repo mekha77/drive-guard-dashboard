@@ -1,4 +1,4 @@
-import { CircleCheck, TriangleAlert, CircleAlert } from 'lucide-react';
+import { CircleCheck, TriangleAlert, CircleAlert, Clock } from 'lucide-react';
 
 const levels = {
   LOW: {
@@ -15,6 +15,12 @@ const levels = {
     cls: 'bg-danger-solid text-on-danger',
     label: 'High',
     Icon: CircleAlert,
+  },
+  // Drivers list: an invited driver who has not installed the app yet.
+  INVITE_PENDING: {
+    cls: 'bg-info-solid text-on-info',
+    label: 'Invite pending',
+    Icon: Clock,
   },
 };
 
