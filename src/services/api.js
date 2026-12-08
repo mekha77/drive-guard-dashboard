@@ -1,4 +1,8 @@
-const API_URL = 'https://driveguard-backend-production-0faaafc1.up.railway.app';
+// In dev the Vite proxy at /api forwards to the backend (see vite.config.js),
+// because the backend's CORS allowlist only covers the deployed Vercel domain.
+const API_URL = import.meta.env.DEV
+  ? '/api'
+  : 'https://driveguard-backend-production-0faaafc1.up.railway.app';
 
 async function apiRequest(endpoint) {
   const token = localStorage.getItem('token');
