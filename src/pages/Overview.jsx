@@ -6,6 +6,7 @@ import RiskChart from '../components/RiskChart';
 import TopDrivers from '../components/TopDrivers';
 import AlertsTable from '../components/AlertsTable';
 import AlertPopup from '../components/AlertPopup';
+import { useLanguage } from '../i18n/LanguageContext';
 import { getOverview } from '../services/api';
 
 const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
@@ -22,6 +23,7 @@ const DEMO_ALERT = {
 
 export default function Overview() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [params] = useSearchParams();
   const [popup, setPopup] = useState(null);
   const [data, setData] = useState(null);
@@ -47,7 +49,6 @@ export default function Overview() {
       setPopup({
         type: newest.category === 'PHONE_USE' ? 'PHONE_USE' : 'DROWSINESS',
         driverName: newest.driverName,
-        message: 'Driver was alerted in the car after detection.',
         tripId: newest.tripId,
         ago: 'Just now',
       });
@@ -64,7 +65,7 @@ export default function Overview() {
   if (loading) {
     return (
       <DashboardLayout title="nav.overview">
-        <p className="text-body text-secondary">Loading dashboard data...</p>
+        <p className="text-body text-secondary">{t('ov.loading')}</p>
       </DashboardLayout>
     );
   }
@@ -81,7 +82,7 @@ export default function Overview() {
     return (
       <DashboardLayout title="nav.overview">
         <p className="text-body text-secondary">
-          Your dashboard fills up once your drivers start their first trips.
+          {t('ov.empty')}
         </p>
       </DashboardLayout>
     );
@@ -91,27 +92,27 @@ export default function Overview() {
 
   const cards = [
     {
-      label: 'Trips today',
+      label: t('ov.tripsToday'),
       value: kpis.tripsToday.value,
-      change: `${sign(kpis.tripsToday.changeVsSameDayLastWeek)} vs same day last week`,
+      change: `${sign(kpis.tripsToday.changeVsSameDayLastWeek)} ${t('ov.vsSameDay')}`,
       tone: 'neutral',
     },
     {
-      label: `Average risk · ${kpis.averageRisk.level}`,
+      label: `${t('ov.avgRisk')} · ${kpis.averageRisk.level}`,
       value: kpis.averageRisk.value,
-      change: `${sign(kpis.averageRisk.changeVsLastWeek)} vs last week`,
+      change: `${sign(kpis.averageRisk.changeVsLastWeek)} ${t('ov.vsLastWeek')}`,
       tone: kpis.averageRisk.changeVsLastWeek <= 0 ? 'good' : 'bad',
     },
     {
-      label: 'Alerts today',
+      label: t('ov.alertsToday'),
       value: kpis.alertsToday.value,
-      change: `${sign(kpis.alertsToday.changeVsYesterday)} vs yesterday`,
+      change: `${sign(kpis.alertsToday.changeVsYesterday)} ${t('ov.vsYesterday')}`,
       tone: kpis.alertsToday.changeVsYesterday <= 0 ? 'good' : 'bad',
     },
     {
-      label: 'Drivers on the road',
+      label: t('ov.onRoad'),
       value: kpis.driversOnTheRoad.value,
-      change: `of ${kpis.driversOnTheRoad.totalDrivers} drivers`,
+      change: `${t('ov.of')} ${kpis.driversOnTheRoad.totalDrivers} ${t('ov.driversWord')}`,
       tone: 'neutral',
     },
   ];

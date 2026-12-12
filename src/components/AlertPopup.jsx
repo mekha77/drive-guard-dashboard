@@ -1,16 +1,18 @@
 import { useNavigate } from 'react-router-dom';
 import { X, EyeOff, Smartphone } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 // A2.1 / A2.2 New alert popup. The UI is ready; wiring it to a live stream needs
 // real-time or polling from the backend, so it is shown from sample data for now.
 
 const KINDS = {
-  DROWSINESS: { title: 'Drowsiness alert', Icon: EyeOff, tint: 'bg-danger-subtle text-danger' },
-  PHONE_USE: { title: 'Phone use alert', Icon: Smartphone, tint: 'bg-warning-subtle text-warning' },
+  DROWSINESS: { titleKey: 'popup.drowsiness', Icon: EyeOff, tint: 'bg-danger-subtle text-danger' },
+  PHONE_USE: { titleKey: 'popup.phone', Icon: Smartphone, tint: 'bg-warning-subtle text-warning' },
 };
 
 export default function AlertPopup({ alert, onDismiss }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   if (!alert) return null;
 
   const kind = KINDS[alert.type] ?? KINDS.DROWSINESS;
@@ -31,8 +33,8 @@ export default function AlertPopup({ alert, onDismiss }) {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline justify-between gap-sm">
-              <p className="text-body-strong text-primary">{kind.title}</p>
-              <p className="text-caption text-secondary whitespace-nowrap">{alert.ago ?? 'Just now'}</p>
+              <p className="text-body-strong text-primary">{t(kind.titleKey)}</p>
+              <p className="text-caption text-secondary whitespace-nowrap">{alert.ago ?? t('popup.justNow')}</p>
             </div>
             <p className="text-body-sm text-primary mt-2xs">
               {alert.driverName}
@@ -45,7 +47,7 @@ export default function AlertPopup({ alert, onDismiss }) {
           </button>
         </div>
 
-        <p className="text-body-sm text-secondary">{alert.message}</p>
+        <p className="text-body-sm text-secondary">{alert.message ?? t('popup.after')}</p>
 
         <div className="flex items-center gap-sm">
           <button
@@ -53,10 +55,10 @@ export default function AlertPopup({ alert, onDismiss }) {
             onClick={() => alert.tripId && navigate(`/trips/${alert.tripId}${alert.demo ? '?demo=1' : ''}`)}
             className="h-[36px] px-md rounded-md bg-accent text-on-accent text-label"
           >
-            View trip
+            {t('popup.viewTrip')}
           </button>
           <button type="button" onClick={onDismiss} className="h-[36px] px-md text-label text-secondary hover:text-primary">
-            Dismiss
+            {t('popup.dismiss')}
           </button>
         </div>
       </div>

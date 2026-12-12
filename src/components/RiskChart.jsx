@@ -10,7 +10,10 @@ const readColor = (name) =>
   `rgb(${getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/).join(',')})`;
 
 // Figma: A2 Overview > Chart/Line (712x310)
+import { useLanguage } from '../i18n/LanguageContext';
+
 export default function RiskChart({ data, className = '' }) {
+  const { t } = useLanguage();
   const { theme } = useTheme();
   const c = useMemo(() => ({
     line: readColor('--text-primary'),
@@ -23,8 +26,8 @@ export default function RiskChart({ data, className = '' }) {
   return (
     <div className={`bg-surface border border-default rounded-lg p-lg ${className}`}>
       <div className="flex justify-between items-center mb-md">
-        <h3 className="text-h3 text-primary">Fleet risk trend · last 8 weeks</h3>
-        <span className="text-caption text-secondary">Avg. score per week</span>
+        <h3 className="text-h3 text-primary">{t('ov.riskTrend')}</h3>
+        <span className="text-caption text-secondary">{t('ov.avgPerWeek')}</span>
       </div>
       <ResponsiveContainer width="100%" height={216}>
         <LineChart data={data} margin={{ top: 20, right: 16, left: 0, bottom: 0 }}>
@@ -33,7 +36,7 @@ export default function RiskChart({ data, className = '' }) {
           <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} width={32}
                  tick={tick} tickLine={false} axisLine={false} />
           <ReferenceLine y={70} stroke={c.danger} strokeDasharray="4 4"
-            label={{ value: 'High risk ≥ 70', position: 'insideTopLeft', fill: c.danger, fontSize: 12 }} />
+            label={{ value: t('ov.highRiskLine'), position: 'insideTopLeft', fill: c.danger, fontSize: 12 }} />
           <Line dataKey="score" type="linear" stroke={c.line} strokeWidth={2}
                 dot={{ r: 3, fill: c.line }} isAnimationActive={false}>
             <LabelList dataKey="score"

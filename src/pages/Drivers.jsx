@@ -8,9 +8,10 @@ import SegmentedControl from '../components/SegmentedControl';
 import DriversTable from '../components/DriversTable';
 import AddDriverModal from '../components/AddDriverModal';
 import { getDrivers } from '../services/api';
+import { useLanguage } from '../i18n/LanguageContext';
 import { views, viewParams, demoDrivers } from '../data/drivers';
 
-const sortLabels = { risk: 'Risk', lastTrip: 'Last trip', name: 'Name' };
+const sortLabelKeys = { risk: 'tbl.risk', lastTrip: 'tbl.lastTrip', name: 'drv.name' };
 
 // The design writes the last trip as "Today, 08:42" / "Yesterday, 18:02" / "Mon 19 Oct",
 // relative to Cairo, which is where the fleet runs.
@@ -83,6 +84,7 @@ function DriversError({ onRetry }) {
 
 export default function Drivers({ forceError = false }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [params] = useSearchParams();
   const demo = params.get('demo') === '1';
 
@@ -147,17 +149,17 @@ export default function Drivers({ forceError = false }) {
       <div className="flex items-end gap-md">
         <div className="flex flex-col gap-xs w-[260px] shrink-0">
           <Input
-            label="Search"
+            label={t('drv.search')}
             icon={Search}
-            placeholder="Name"
-            aria-label="Search by name"
+            placeholder={t('drv.name')}
+            aria-label={t('drv.name')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-          <p className="text-caption text-secondary">{total} drivers</p>
+          <p className="text-caption text-secondary">{total} {t('drv.count')}</p>
         </div>
 
-        <SegmentedControl options={views} value={view} onChange={setView} />
+        <SegmentedControl options={views.map((v) => ({ ...v, label: t('drv.' + v.value) }))} value={view} onChange={setView} />
 
         <div className="flex-1" />
 
@@ -167,19 +169,19 @@ export default function Drivers({ forceError = false }) {
           className="inline-flex items-center gap-xs h-[44px] px-md rounded-md border border-default bg-raised text-label text-primary whitespace-nowrap shrink-0 hover:bg-surface"
         >
           <ArrowUpDown size={16} />
-          Sort: {sortLabels[sort.key]}
+          {t('drv.sort')}: {t(sortLabelKeys[sort.key])}
           {sort.dir === 'desc' ? <ArrowDown size={16} /> : <ArrowUp size={16} />}
         </button>
         <Button onClick={() => setAdding(true)}>
           <Plus size={16} />
-          Add driver
+          {t('drv.add')}
         </Button>
       </div>
 
       {error ? (
         <DriversError onRetry={() => setAttempt((n) => n + 1)} />
       ) : loading ? (
-        <p className="text-body text-secondary">Loading drivers...</p>
+        <p className="text-body text-secondary">{t('drv.loading')}</p>
       ) : (
         <>
           <DriversTable
