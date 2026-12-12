@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../layouts/DashboardLayout';
 import StatCard from '../components/StatCard';
 import RiskChart from '../components/RiskChart';
@@ -9,6 +10,7 @@ import { getOverview } from '../services/api';
 const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
 
 export default function Overview() {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -88,6 +90,14 @@ export default function Overview() {
     tripId: a.tripId,
   }));
 
+  const openTrip = (row) => {
+    if (row?.tripId) navigate(`/trips/${row.tripId}`);
+  };
+
+  const openDriver = (driver) => {
+    if (driver?.id) navigate(`/drivers/${driver.id}`);
+  };
+
   return (
     <DashboardLayout title="Overview">
       <div className="grid grid-cols-4 gap-md">
@@ -98,10 +108,10 @@ export default function Overview() {
 
       <div className="flex gap-md items-start">
         <RiskChart data={riskTrend} className="flex-[712]" />
-        <TopDrivers drivers={data.topRiskDrivers} className="flex-[400]" />
+        <TopDrivers drivers={data.topRiskDrivers} onOpen={openDriver} className="flex-[400]" />
       </div>
 
-      <AlertsTable rows={recentAlerts} />
+      <AlertsTable rows={recentAlerts} onOpenTrip={openTrip} />
     </DashboardLayout>
   );
 }

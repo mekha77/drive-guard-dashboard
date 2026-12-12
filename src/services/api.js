@@ -76,6 +76,10 @@ export function getTrips() {
   return request('/trips');
 }
 
+export function getTrip(tripId) {
+  return request(`/trips/${tripId}`);
+}
+
 export function getTripEvents(tripId) {
   return request(`/trips/${tripId}/events`);
 }

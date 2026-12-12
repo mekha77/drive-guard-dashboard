@@ -13,6 +13,8 @@ import SettingsAlerts from './pages/SettingsAlerts';
 import SettingsNotifications from './pages/SettingsNotifications';
 import SettingsAppearance from './pages/SettingsAppearance';
 import RequireAuth from './components/RequireAuth';
+import TripDetail from './pages/TripDetail';
+import DriverDetail from './pages/DriverDetail';
 
 // Create each page file in src/pages/ first (guide, step 4).
 export default function App() {
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="/overview/loading" element={<OverviewLoading />} />
         <Route path="/drivers" element={<RequireAuth><Drivers /></RequireAuth>} />
         <Route path="/drivers/error" element={<Drivers forceError />} />
+        <Route path="/drivers/:id" element={<RequireAuth><DriverDetail /></RequireAuth>} />
+        <Route path="/trips/:id" element={<RequireAuth><TripDetail /></RequireAuth>} />
         <Route path="/alerts" element={<RequireAuth><Alerts /></RequireAuth>} />
         <Route path="/reports" element={<RequireAuth><Reports /></RequireAuth>} />
         <Route path="/settings" element={<Navigate to="/settings/alerts" replace />} />
