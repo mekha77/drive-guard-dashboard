@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { getMe } from '../services/api';
+import { getMe, clearSession } from '../services/api';
 import { LayoutGrid, Users, Bell, ChartColumn, SlidersHorizontal, ChevronDown, LogOut } from 'lucide-react';
 import Brand from './Brand';
 import Avatar from './Avatar';
@@ -94,7 +94,17 @@ useEffect(() => {
   {admin?.companyName ? ` · ${admin.companyName}` : ''}
 </p>
         </div>
-        <button type="button" onClick={() => navigate('/login')} aria-label="Sign out" className="text-secondary hover:text-primary"><LogOut size={18} /></button>
+        <button
+          type="button"
+          onClick={() => {
+            clearSession();
+            navigate('/login', { replace: true });
+          }}
+          aria-label="Sign out"
+          className="text-secondary hover:text-primary"
+        >
+          <LogOut size={18} />
+        </button>
       </div>
     </aside>
   );

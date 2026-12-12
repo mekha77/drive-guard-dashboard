@@ -47,7 +47,6 @@ export default function Overview() {
   }
 
   const { kpis } = data;
-  console.log('Top Risk Drivers:', data.topRiskDrivers);
 
   const cards = [
     {

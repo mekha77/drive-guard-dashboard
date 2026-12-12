@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Filter, ArrowUpDown, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react';
+import { Search, ArrowUpDown, ArrowDown, ArrowUp, Plus, TriangleAlert } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Input from '../components/Input';
 import Button from '../components/Button';
@@ -149,8 +149,8 @@ export default function Drivers({ forceError = false }) {
           <Input
             label="Search"
             icon={Search}
-            placeholder="Name or phone"
-            aria-label="Search by name or phone"
+            placeholder="Name"
+            aria-label="Search by name"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -161,13 +161,6 @@ export default function Drivers({ forceError = false }) {
 
         <div className="flex-1" />
 
-        <button
-          type="button"
-          className="inline-flex items-center gap-xs h-[44px] px-md rounded-md border border-default bg-raised text-label text-primary whitespace-nowrap shrink-0 hover:bg-surface"
-        >
-          <Filter size={16} />
-          Filters
-        </button>
         <button
           type="button"
           onClick={cycleSort}
@@ -195,19 +188,6 @@ export default function Drivers({ forceError = false }) {
             onSort={(key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }))}
             onOpen={(driver) => navigate(`/drivers/${driver.id}`)}
           />
-          <div className="flex items-center justify-between">
-            <p className="text-body-sm text-secondary">Showing 1-{rows.length} of {total} drivers</p>
-            <div className="flex items-center gap-xs">
-              <Button variant="secondary" className="h-[44px]">
-                <ChevronLeft size={16} />
-                Previous
-              </Button>
-              <Button variant="secondary" className="h-[44px]">
-                Next
-                <ChevronRight size={16} />
-              </Button>
-            </div>
-          </div>
         </>
       )}
 

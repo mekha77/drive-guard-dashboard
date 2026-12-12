@@ -1,70 +1,96 @@
-// In dev the Vite proxy at /api forwards to the backend (see vite.config.js),
-// because the backend's CORS allowlist only covers the deployed Vercel domain.
-const API_URL = import.meta.env.DEV
-  ? '/api'
-  : 'https://driveguard-backend-production-0faaafc1.up.railway.app';
+// The backend URL lives in .env.development (/api, proxied by Vite) and
+// .env.production (the Railway URL), so it is defined in one place only.
+const API_URL = import.meta.env.VITE_API_URL;
 
-async function apiRequest(endpoint) {
-  const token = localStorage.getItem('token');
+// Every request goes through here: one place that knows the base URL, the
+// X-Client header, the server's { error: { code, message, field } } shape,
+// and what to do when the token has expired.
+async function request(endpoint, { method = 'GET', body, auth = true } = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Client': 'dashboard',
+  };
 
-  if (!token) {
-    throw new Error('You are not logged in. Please sign in again.');
+  if (auth) {
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      throw new Error('You are not logged in. Please sign in again.');
+    }
+
+    headers.Authorization = `Bearer ${token}`;
   }
 
   const response = await fetch(`${API_URL}${endpoint}`, {
-    method: 'GET',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(
+    if (response.status === 401 && auth) {
+      clearSession();
+
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+
+    const error = new Error(
       data.error?.message || data.detail || `Request failed with status ${response.status}`
     );
+    error.code = data.error?.code;
+    error.status = response.status;
+    throw error;
   }
+
   return data;
 }
 
-export async function getTrips() {
-  return apiRequest('/trips');
+export function clearSession() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
 }
 
-export async function getTripEvents(tripId) {
-  return apiRequest(`/trips/${tripId}/events`);
+// A1 Sign in. The server needs X-Client: dashboard (added by request()).
+export function login(email, password) {
+  return request('/auth/login', { method: 'POST', body: { email, password }, auth: false });
 }
+
+export function forgotPassword(email) {
+  return request('/auth/forgot-password', { method: 'POST', body: { email }, auth: false });
+}
+
+// A1.5 Set new password: the token comes from the link in the email.
+export function resetPassword(token, newPassword) {
+  return request('/auth/reset-password', {
+    method: 'POST',
+    body: { token, newPassword },
+    auth: false,
+  });
+}
+
+export function getTrips() {
+  return request('/trips');
+}
+
+export function getTripEvents(tripId) {
+  return request(`/trips/${tripId}/events`);
+}
+
 // GET /drivers?search=&view= returns { drivers: [...], total }.
 // view is all | high_risk | on_road; anything else falls back to all on the server.
-export async function getDrivers({ search = '', view = 'all' } = {}) {
+export function getDrivers({ search = '', view = 'all' } = {}) {
   const params = new URLSearchParams({ search, view });
-  return apiRequest(`/drivers?${params.toString()}`);
+  return request(`/drivers?${params.toString()}`);
 }
 
-export async function getOverview() {
-  return apiRequest('/dashboard/overview');
+export function getOverview() {
+  return request('/dashboard/overview');
 }
-export async function getMe() {
-  return apiRequest('/me');
-}
-export async function forgotPassword(email) {
-  const response = await fetch(`${API_URL}/auth/forgot-password`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ email }),
-  });
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.detail || `Request failed with status ${response.status}`
-    );
-  }
-
-  return data;
+export function getMe() {
+  return request('/me');
 }

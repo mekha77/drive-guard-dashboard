@@ -5,8 +5,7 @@ import AuthLayout from '../layouts/AuthLayout';
 import Input from '../components/Input';
 import Checkbox from '../components/Checkbox';
 import Button from '../components/Button';
-
-const API_URL = 'https://driveguard-backend-production-0faaafc1.up.railway.app';
+import { login } from '../services/api';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -23,25 +22,7 @@ export default function Login() {
     setErrorMessage('');
 
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-client': 'dashboard',
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail || 'Login failed. Check your credentials.'
-        );
-      }
+      const data = await login(email, password);
 
       if (!data.token || !data.user) {
         throw new Error('Invalid server response.');
@@ -102,7 +83,7 @@ export default function Login() {
 
         <div className="flex items-center justify-between">
           <Checkbox
-            label="Keep mes signed in"
+            label="Keep me signed in"
             defaultChecked
           />
 

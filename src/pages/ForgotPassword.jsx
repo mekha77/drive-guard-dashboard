@@ -53,7 +53,7 @@ export default function ForgotPassword() {
         />
 
         {error && (
-          <p className="text-sm text-red-500">{error}</p>
+          <p role="alert" className="text-body-sm text-danger">{error}</p>
         )}
 
         <Button

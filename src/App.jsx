@@ -12,6 +12,7 @@ import Reports from './pages/Reports';
 import SettingsAlerts from './pages/SettingsAlerts';
 import SettingsNotifications from './pages/SettingsNotifications';
 import SettingsAppearance from './pages/SettingsAppearance';
+import RequireAuth from './components/RequireAuth';
 
 // Create each page file in src/pages/ first (guide, step 4).
 export default function App() {
@@ -23,17 +24,17 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/check-email" element={<CheckEmail />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/overview" element={<Overview />} />
+        <Route path="/overview" element={<RequireAuth><Overview /></RequireAuth>} />
         <Route path="/overview/empty" element={<OverviewEmpty />} />
         <Route path="/overview/loading" element={<OverviewLoading />} />
-        <Route path="/drivers" element={<Drivers />} />
+        <Route path="/drivers" element={<RequireAuth><Drivers /></RequireAuth>} />
         <Route path="/drivers/error" element={<Drivers forceError />} />
-        <Route path="/alerts" element={<Alerts />} />
-        <Route path="/reports" element={<Reports />} />
+        <Route path="/alerts" element={<RequireAuth><Alerts /></RequireAuth>} />
+        <Route path="/reports" element={<RequireAuth><Reports /></RequireAuth>} />
         <Route path="/settings" element={<Navigate to="/settings/alerts" replace />} />
-        <Route path="/settings/alerts" element={<SettingsAlerts />} />
-        <Route path="/settings/notifications" element={<SettingsNotifications />} />
-        <Route path="/settings/appearance" element={<SettingsAppearance />} />
+        <Route path="/settings/alerts" element={<RequireAuth><SettingsAlerts /></RequireAuth>} />
+        <Route path="/settings/notifications" element={<RequireAuth><SettingsNotifications /></RequireAuth>} />
+        <Route path="/settings/appearance" element={<RequireAuth><SettingsAppearance /></RequireAuth>} />
       </Routes>
     </BrowserRouter>
   );
