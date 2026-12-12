@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Filter, Info } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import AlertFilters from '../components/AlertFilters';
 import AlertHistoryTable from '../components/AlertHistoryTable';
 import Button from '../components/Button';
-import { ALERT_TYPES, SEVERITIES, getAlertHistory } from '../data/alerts';
+import { ALERT_TYPES, SEVERITIES } from '../data/alerts';
+import { getAlerts } from '../services/api';
 import { useLanguage } from '../i18n/LanguageContext';
 
 const PAGE_SIZE = 9;
@@ -16,7 +18,6 @@ const DEFAULT_FILTERS = {
   severities: SEVERITIES.map((s) => s.value),
 };
 
-// "This week" is the 7 days that end today, so 14 - 20 Oct in the sample data.
 function rangeBounds(range, today) {
   const from = new Date(today);
   from.setHours(0, 0, 0, 0);
@@ -46,8 +47,6 @@ const timeLabel = (iso) =>
     timeZone: 'Africa/Cairo',
   });
 
-const RANGE_SUFFIX = { TODAY: 'today', WEEK: 'this week', MONTH: 'in the last 30 days' };
-
 const NoMatches = ({ onClear }) => {
   const { t } = useLanguage();
   return (
@@ -62,10 +61,23 @@ const NoMatches = ({ onClear }) => {
   );
 };
 
-// A3 Alerts – History
+// A3 Alerts - History
 export default function Alerts() {
   const { t } = useLanguage();
-  const { alerts, drivers, today } = getAlertHistory();
+  const navigate = useNavigate();
+  const [data, setData] = useState({ alerts: [], drivers: [], today: new Date().toISOString() });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const { alerts, drivers, today } = data;
+
+  useEffect(() => {
+    let alive = true;
+    getAlerts({ days: 30 })
+      .then((res) => { if (alive) setData(res); })
+      .catch((err) => { if (alive) setError(err.message); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, []);
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
@@ -107,6 +119,7 @@ export default function Alerts() {
     driver: driverName[a.driverId] || t('alerts.unknownDriver'),
     type: a.type,
     severity: a.severity,
+    tripId: a.tripId,
   }));
 
   const [from, to] = rangeBounds(filters.range, today);
@@ -163,10 +176,6 @@ export default function Alerts() {
 
   return (
     <DashboardLayout title="page.alertHistory" active="alerts">
-      <p className="flex items-center gap-xs w-fit rounded-md border border-default bg-raised px-md py-sm text-body-sm text-secondary">
-        <Info size={16} />
-        {t('alerts.sample')}
-      </p>
       <AlertFilters
         filters={filters}
         dateLabel={dateLabel}
@@ -181,11 +190,15 @@ export default function Alerts() {
         onExport={exportCsv}
       />
 
-      {total === 0 ? (
+      {error ? (
+        <p className="text-body text-secondary">{error}</p>
+      ) : loading ? (
+        <p className="text-body text-secondary">Loading...</p>
+      ) : total === 0 ? (
         <NoMatches onClear={clear} />
       ) : (
         <>
-          <AlertHistoryTable rows={rows} />
+          <AlertHistoryTable rows={rows} onViewTrip={(id) => navigate(`/trips/${id}`)} />
           <div className="flex items-center justify-between">
             <p className="text-body-sm text-secondary">
               {t('alerts.showing')} {start + 1}-{Math.min(start + PAGE_SIZE, total)} {t('alerts.of')} {total} {t('alerts.alertsWord')} {t('alerts.suffix.' + filters.range.toLowerCase())}

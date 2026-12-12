@@ -98,3 +98,8 @@ export function getOverview() {
 export function getMe() {
   return request('/me');
 }
+
+// GET /alerts?days=30 returns { today, count, alerts: [...], drivers: [{ id, name }] }.
+export function getAlerts({ days = 30 } = {}) {
+  return request(`/alerts?days=${days}`);
+}

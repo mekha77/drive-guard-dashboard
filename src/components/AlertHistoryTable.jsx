@@ -10,7 +10,7 @@ const th = 'px-md text-left text-overline uppercase text-secondary font-semibold
 const SortMark = () => <ArrowUpDown size={12} className="ml-2xs inline-block align-[-1px]" />;
 
 // Figma: A3 Alerts – History > table. Header row 44, rows 56.
-export default function AlertHistoryTable({ rows }) {
+export default function AlertHistoryTable({ rows, onViewTrip }) {
   const { t } = useLanguage();
   return (
     <div className="bg-surface border border-default rounded-lg overflow-hidden">
@@ -40,7 +40,7 @@ export default function AlertHistoryTable({ rows }) {
                   </td>
                   <td className="px-md"><StatusBadge level={r.severity} /></td>
                   <td className="px-md">
-                    <button type="button" className="inline-flex items-center gap-2xs text-label text-primary hover:text-secondary">
+                    <button type="button" onClick={() => onViewTrip?.(r.tripId)} className="inline-flex items-center gap-2xs text-label text-primary hover:text-secondary">
                       {t('tbl.viewTrip')}<ChevronRight size={14} />
                     </button>
                   </td>
