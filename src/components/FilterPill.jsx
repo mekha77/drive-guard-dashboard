@@ -8,7 +8,7 @@ export default function FilterPill({ icon: Icon, label, open = false, ...props }
       {...props}
     >
       <Icon size={16} />
-      {label}
+      <span dir="ltr">{label}</span>
     </button>
   );
 }

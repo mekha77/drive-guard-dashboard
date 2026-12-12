@@ -3,6 +3,7 @@ import { Calendar, TriangleAlert, Users, Filter, Download } from 'lucide-react';
 import Button from './Button';
 import FilterPill from './FilterPill';
 import FilterPanel from './FilterPanel';
+import { useLanguage } from '../i18n/LanguageContext';
 
 // Figma: A3 Alerts – History > filter bar. All four pills open the same panel.
 export default function AlertFilters({
@@ -18,6 +19,7 @@ export default function AlertFilters({
   onClear,
   onExport,
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const toggle = () => setOpen((o) => !o);
 
@@ -30,7 +32,7 @@ export default function AlertFilters({
         <FilterPill icon={TriangleAlert} label={severityLabel} open={open} onClick={toggle} aria-expanded={open} />
       </div>
       <Button className="ml-auto" onClick={onExport}>
-        <Download size={16} />Export CSV
+        <Download size={16} />{t('alerts.exportCsv')}
       </Button>
 
       {open && (

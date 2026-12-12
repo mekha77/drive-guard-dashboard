@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import Button from './Button';
 import FilterCheckbox from './FilterCheckbox';
+import { useLanguage } from '../i18n/LanguageContext';
 import { ALERT_TYPES, DATE_RANGES, SEVERITIES } from '../data/alerts';
 
 // Figma: A3 Alerts – History > Filter alerts (440 wide, opens under the filter pills)
@@ -20,6 +21,7 @@ export default function FilterPanel({
   onCancel,
   onClearAll,
 }) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState(filters);
   const [query, setQuery] = useState('');
 
@@ -51,18 +53,18 @@ export default function FilterPanel({
     >
       <div className="flex flex-col gap-md p-lg">
         <div className="flex items-center justify-between">
-          <h3 className="text-h3 text-primary">Filter alerts</h3>
+          <h3 className="text-h3 text-primary">{t('filter.title')}</h3>
           <button
             type="button"
             onClick={onClearAll}
             className="text-body-sm text-secondary hover:text-primary"
           >
-            Clear all
+            {t('filter.clearAll')}
           </button>
         </div>
 
         <div className={section}>
-          <p className={sectionLabel}>Date</p>
+          <p className={sectionLabel}>{t('filter.date')}</p>
           <div className="flex gap-xs">
             {DATE_RANGES.map((r) => (
               <button
@@ -72,27 +74,27 @@ export default function FilterPanel({
                 onClick={() => setDraft({ ...draft, range: r.value })}
                 className={chip(draft.range === r.value)}
               >
-                {r.label}
+                {t('range.' + r.value)}
               </button>
             ))}
           </div>
         </div>
 
         <div className={section}>
-          <p className={sectionLabel}>Driver</p>
+          <p className={sectionLabel}>{t('filter.driver')}</p>
           <label className="flex items-center gap-xs h-tap-min px-md rounded-md border border-default bg-surface text-secondary focus-within:border-strong">
             <Search size={16} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search drivers"
-              aria-label="Search drivers in the filter"
+              placeholder={t('filter.search')}
+              aria-label={t('filter.search')}
               className="flex-1 min-w-0 bg-transparent outline-none text-body-sm text-primary placeholder:text-secondary"
             />
           </label>
           <div className="flex flex-col max-h-[136px] overflow-y-auto pr-2xs">
             <FilterCheckbox
-              label="All drivers"
+              label={t('filter.allDrivers')}
               meta={`${drivers.length}`}
               checked={draft.driverIds.length === 0}
               onChange={() => setDraft({ ...draft, driverIds: [] })}
@@ -110,19 +112,19 @@ export default function FilterPanel({
         </div>
 
         <div className={section}>
-          <p className={sectionLabel}>Alert type</p>
-          {ALERT_TYPES.map((t) => (
+          <p className={sectionLabel}>{t('filter.type')}</p>
+          {ALERT_TYPES.map((type) => (
             <FilterCheckbox
-              key={t.value}
-              label={t.label}
-              checked={draft.types.includes(t.value)}
-              onChange={() => toggle('types', t.value)}
+              key={type.value}
+              label={t(type.value === 'PHONE_USE' ? 'type.phone' : 'type.drowsiness')}
+              checked={draft.types.includes(type.value)}
+              onChange={() => toggle('types', type.value)}
             />
           ))}
         </div>
 
         <div className={section}>
-          <p className={sectionLabel}>Severity</p>
+          <p className={sectionLabel}>{t('filter.severity')}</p>
           <div className="flex gap-xs">
             {SEVERITIES.map((s) => (
               <button
@@ -132,7 +134,7 @@ export default function FilterPanel({
                 onClick={() => toggle('severities', s.value)}
                 className={chip(draft.severities.includes(s.value))}
               >
-                {s.label}
+                {t('sev.' + s.value)}
               </button>
             ))}
           </div>
@@ -140,8 +142,8 @@ export default function FilterPanel({
       </div>
 
       <div className="flex justify-end gap-sm border-t border-default p-lg">
-        <Button variant="secondary" onClick={onCancel}>Cancel</Button>
-        <Button onClick={() => onApply(draft)}>Show {total} alerts</Button>
+        <Button variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
+        <Button onClick={() => onApply(draft)}>{t('filter.show')} {total} {t('alerts.alertsWord')}</Button>
       </div>
     </div>
   );

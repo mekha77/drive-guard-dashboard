@@ -5,6 +5,7 @@ import AlertFilters from '../components/AlertFilters';
 import AlertHistoryTable from '../components/AlertHistoryTable';
 import Button from '../components/Button';
 import { ALERT_TYPES, SEVERITIES, getAlertHistory } from '../data/alerts';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const PAGE_SIZE = 9;
 
@@ -47,19 +48,23 @@ const timeLabel = (iso) =>
 
 const RANGE_SUFFIX = { TODAY: 'today', WEEK: 'this week', MONTH: 'in the last 30 days' };
 
-const NoMatches = ({ onClear }) => (
+const NoMatches = ({ onClear }) => {
+  const { t } = useLanguage();
+  return (
   <div className="flex flex-col items-center justify-center gap-xs min-h-[352px] px-lg text-center bg-surface border border-default rounded-lg">
     <span className="w-[44px] h-[44px] rounded-md bg-raised border border-default grid place-items-center text-secondary">
       <Filter size={20} />
     </span>
-    <p className="text-h3 text-primary mt-sm">No alerts match these filters</p>
-    <p className="text-body-sm text-secondary">Try a wider date range, or include Low severity alerts.</p>
-    <Button variant="secondary" className="mt-md" onClick={onClear}>Clear filters</Button>
+    <p className="text-h3 text-primary mt-sm">{t('alerts.noMatch')}</p>
+    <p className="text-body-sm text-secondary">{t('alerts.noMatchHint')}</p>
+    <Button variant="secondary" className="mt-md" onClick={onClear}>{t('alerts.clearFilters')}</Button>
   </div>
-);
+  );
+};
 
 // A3 Alerts – History
 export default function Alerts() {
+  const { t } = useLanguage();
   const { alerts, drivers, today } = getAlertHistory();
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -99,7 +104,7 @@ export default function Alerts() {
   const rows = filtered.slice(start, start + PAGE_SIZE).map((a) => ({
     id: a.id,
     time: timeLabel(a.at),
-    driver: driverName[a.driverId] || 'Unknown driver',
+    driver: driverName[a.driverId] || t('alerts.unknownDriver'),
     type: a.type,
     severity: a.severity,
   }));
@@ -114,17 +119,19 @@ export default function Alerts() {
         ? `${dayNumber(rangeStart)} - ${dayMonth(rangeEnd)}`
         : `${dayMonth(rangeStart)} - ${dayMonth(rangeEnd)}`;
 
+  const typeName = (value) => t(value === 'PHONE_USE' ? 'type.phone' : 'type.drowsiness');
+
   const driverLabel = filters.driverIds.length === 0
-    ? 'Driver: All'
-    : `Driver: ${filters.driverIds.length} selected`;
+    ? t('filter.driver') + ': ' + t('alerts.all')
+    : t('filter.driver') + ': ' + filters.driverIds.length + ' ' + t('alerts.selected');
 
   const typeLabel = filters.types.length === ALERT_TYPES.length
-    ? 'Type: All'
-    : `Type: ${ALERT_TYPES.filter((t) => filters.types.includes(t.value)).map((t) => t.label).join(', ') || 'None'}`;
+    ? t('filter.type') + ': ' + t('alerts.all')
+    : t('filter.type') + ': ' + (ALERT_TYPES.filter((a) => filters.types.includes(a.value)).map((a) => typeName(a.value)).join(', ') || t('alerts.none'));
 
   const severityLabel = filters.severities.length === SEVERITIES.length
-    ? 'Severity: All'
-    : `Severity: ${SEVERITIES.filter((s) => filters.severities.includes(s.value)).map((s) => s.label).join(', ') || 'None'}`;
+    ? t('filter.severity') + ': ' + t('alerts.all')
+    : t('filter.severity') + ': ' + (SEVERITIES.filter((a) => filters.severities.includes(a.value)).map((a) => t('sev.' + a.value)).join(', ') || t('alerts.none'));
 
   const apply = (next) => {
     setFilters(next);
@@ -134,12 +141,12 @@ export default function Alerts() {
   const clear = () => apply(DEFAULT_FILTERS);
 
   const exportCsv = () => {
-    const head = ['Date & time', 'Driver', 'Type', 'Severity', 'Trip'];
+    const head = [t('tbl.dateTime'), t('tbl.driver'), t('tbl.type'), t('tbl.severity'), t('tbl.trip')];
     const lines = filtered.map((a) => [
       timeLabel(a.at),
-      driverName[a.driverId] || 'Unknown driver',
-      ALERT_TYPES.find((t) => t.value === a.type)?.label || a.type,
-      SEVERITIES.find((s) => s.value === a.severity)?.label || a.severity,
+      driverName[a.driverId] || t('alerts.unknownDriver'),
+      typeName(a.type),
+      t('sev.' + a.severity),
       a.tripId,
     ]);
     const csv = [head, ...lines]
@@ -158,7 +165,7 @@ export default function Alerts() {
     <DashboardLayout title="page.alertHistory" active="alerts">
       <p className="flex items-center gap-xs w-fit rounded-md border border-default bg-raised px-md py-sm text-body-sm text-secondary">
         <Info size={16} />
-        Sample data. These alerts are placeholders until the backend exposes GET /alerts.
+        {t('alerts.sample')}
       </p>
       <AlertFilters
         filters={filters}
@@ -181,7 +188,7 @@ export default function Alerts() {
           <AlertHistoryTable rows={rows} />
           <div className="flex items-center justify-between">
             <p className="text-body-sm text-secondary">
-              Showing {start + 1}-{Math.min(start + PAGE_SIZE, total)} of {total} alerts {RANGE_SUFFIX[filters.range]}
+              {t('alerts.showing')} {start + 1}-{Math.min(start + PAGE_SIZE, total)} {t('alerts.of')} {total} {t('alerts.alertsWord')} {t('alerts.suffix.' + filters.range.toLowerCase())}
             </p>
             <div className="flex gap-sm">
               <Button
@@ -190,7 +197,7 @@ export default function Alerts() {
                 disabled={current === 1}
                 onClick={() => setPage(current - 1)}
               >
-                <ChevronLeft size={16} />Previous
+                <ChevronLeft size={16} />{t('alerts.prev')}
               </Button>
               <Button
                 variant="secondary"
@@ -198,7 +205,7 @@ export default function Alerts() {
                 disabled={current === pageCount}
                 onClick={() => setPage(current + 1)}
               >
-                Next<ChevronRight size={16} />
+                {t('alerts.next')}<ChevronRight size={16} />
               </Button>
             </div>
           </div>
