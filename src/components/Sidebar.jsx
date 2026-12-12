@@ -11,8 +11,19 @@ const items = [
   { key: 'overview', label: 'Overview', Icon: LayoutGrid, to: '/overview' },
   { key: 'drivers', label: 'Drivers', Icon: Users, to: '/drivers' },
   { key: 'alerts', label: 'Alerts', Icon: Bell, to: '/alerts' },
-  { key: 'reports', label: 'Reports', Icon: ChartColumn },
-  { key: 'settings', label: 'Settings', Icon: SlidersHorizontal, chevron: true },
+  { key: 'reports', label: 'Reports', Icon: ChartColumn, to: '/reports' },
+  {
+    key: 'settings',
+    label: 'Settings',
+    Icon: SlidersHorizontal,
+    to: '/settings/alerts',
+    chevron: true,
+    children: [
+      { label: 'Alerts & detection', to: '/settings/alerts' },
+      { label: 'Notifications', to: '/settings/notifications' },
+      { label: 'Appearance', to: '/settings/appearance' },
+    ],
+  },
 ];
 
 export default function Sidebar({ active }) {
@@ -30,19 +41,46 @@ useEffect(() => {
     <aside className="w-[248px] shrink-0 sticky top-0 h-screen flex flex-col gap-lg py-lg px-md border-r border-default bg-canvas">
       <div className="px-sm"><Brand /></div>
       <nav className="flex-1 flex flex-col gap-xs">
-        {items.map(({ key, label, Icon, to, chevron }) => key === active ? (
-          <NavLink key={key} to={to} className={`${base} bg-raised text-primary before:absolute before:left-0 before:top-[10px] before:bottom-[10px] before:w-[3px] before:rounded-full before:bg-accent`}>
-            <Icon size={18} />{label}
-          </NavLink>
-        ) : to ? (
-          <NavLink key={key} to={to} className={`${base} text-secondary hover:bg-raised hover:text-primary`}>
-            <Icon size={18} />{label}{chevron && <ChevronDown size={16} className="ml-auto" />}
-          </NavLink>
-        ) : (
-          <button key={key} type="button" className={`${base} text-secondary hover:bg-raised hover:text-primary`}>
-            <Icon size={18} />{label}{chevron && <ChevronDown size={16} className="ml-auto" />}
-          </button>
-        ))}
+        {items.map(({ key, label, Icon, to, chevron, children }) => {
+          const isActive = key === active;
+          return (
+            <div key={key}>
+              <NavLink
+                to={to}
+                className={`${base} ${
+                  isActive
+                    ? 'bg-raised text-primary before:absolute before:left-0 before:top-[10px] before:bottom-[10px] before:w-[3px] before:rounded-full before:bg-accent'
+                    : 'text-secondary hover:bg-raised hover:text-primary'
+                }`}
+              >
+                <Icon size={18} />{label}
+                {chevron && (
+                  <ChevronDown
+                    size={16}
+                    className={`ml-auto transition-transform ${isActive ? 'rotate-180' : ''}`}
+                  />
+                )}
+              </NavLink>
+              {children && isActive && (
+                <div className="flex flex-col gap-2xs mt-2xs">
+                  {children.map((child) => (
+                    <NavLink
+                      key={child.to}
+                      to={child.to}
+                      className={({ isActive: childActive }) =>
+                        `flex items-center h-[36px] pl-[44px] pr-md rounded-md text-body-sm ${
+                          childActive ? 'text-primary' : 'text-secondary hover:text-primary'
+                        }`
+                      }
+                    >
+                      {child.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
       <div className="flex items-center gap-sm px-sm">
 <Avatar name={admin?.name || 'Admin'} />

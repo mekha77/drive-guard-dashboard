@@ -8,6 +8,10 @@ import OverviewEmpty from './pages/OverviewEmpty';
 import OverviewLoading from './pages/OverviewLoading';
 import Drivers from './pages/Drivers';
 import Alerts from './pages/Alerts';
+import Reports from './pages/Reports';
+import SettingsAlerts from './pages/SettingsAlerts';
+import SettingsNotifications from './pages/SettingsNotifications';
+import SettingsAppearance from './pages/SettingsAppearance';
 
 // Create each page file in src/pages/ first (guide, step 4).
 export default function App() {
@@ -25,6 +29,11 @@ export default function App() {
         <Route path="/drivers" element={<Drivers />} />
         <Route path="/drivers/error" element={<Drivers forceError />} />
         <Route path="/alerts" element={<Alerts />} />
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/settings" element={<Navigate to="/settings/alerts" replace />} />
+        <Route path="/settings/alerts" element={<SettingsAlerts />} />
+        <Route path="/settings/notifications" element={<SettingsNotifications />} />
+        <Route path="/settings/appearance" element={<SettingsAppearance />} />
       </Routes>
     </BrowserRouter>
   );
