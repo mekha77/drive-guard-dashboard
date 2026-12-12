@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Filter } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Filter, Info } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import AlertFilters from '../components/AlertFilters';
 import AlertHistoryTable from '../components/AlertHistoryTable';
@@ -156,6 +156,10 @@ export default function Alerts() {
 
   return (
     <DashboardLayout title="Alert history" active="alerts">
+      <p className="flex items-center gap-xs w-fit rounded-md border border-default bg-raised px-md py-sm text-body-sm text-secondary">
+        <Info size={16} />
+        Sample data. These alerts are placeholders until the backend exposes GET /alerts.
+      </p>
       <AlertFilters
         filters={filters}
         dateLabel={dateLabel}
