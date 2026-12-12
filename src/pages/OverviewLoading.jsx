@@ -8,7 +8,7 @@ const Card = ({ className = '', children }) => (
 // A2.4 Overview – Loading (same layout as Overview, grey blocks instead of content)
 export default function OverviewLoading() {
   return (
-    <DashboardLayout title="Overview">
+    <DashboardLayout title="nav.overview">
       <div className="grid grid-cols-4 gap-md">
         {[0, 1, 2, 3].map((i) => <Card key={i} className="!gap-xs"><Bone className="h-[12px] w-[40%]" /><Bone className="h-[40px] w-[30%]" /><Bone className="h-[14px] w-[60%]" /></Card>)}
       </div>

@@ -22,7 +22,7 @@ const Empty = ({ title, Icon, head, text }) => (
 // A2.3 Overview – Empty
 export default function OverviewEmpty() {
   return (
-    <DashboardLayout title="Overview">
+    <DashboardLayout title="nav.overview">
       <div>
         <h2 className="text-h2 text-primary">Welcome to Drive Guard, {admin.name.split(' ')[0]}</h2>
         <p className="mt-2xs text-body text-secondary">Your dashboard fills up once your drivers start their first trips.</p>

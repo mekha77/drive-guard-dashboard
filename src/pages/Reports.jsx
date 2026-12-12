@@ -159,7 +159,7 @@ export default function Reports() {
   }, [period, customDate]);
 
   return (
-    <DashboardLayout title="Reports" active="reports">
+    <DashboardLayout title="nav.reports" active="reports">
       <div className="flex items-center justify-between gap-md flex-wrap">
         <div className="flex items-center gap-sm flex-wrap">
           <SegmentedControl options={PERIODS} value={period} onChange={setPeriod} />

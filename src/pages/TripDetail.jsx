@@ -120,7 +120,7 @@ export default function TripDetail() {
 
   if (loading) {
     return (
-      <DashboardLayout title="Trip detail" active="drivers">
+      <DashboardLayout title="page.tripDetail" active="drivers">
         <p className="text-body text-secondary">Loading trip…</p>
       </DashboardLayout>
     );
@@ -128,7 +128,7 @@ export default function TripDetail() {
 
   if (error || !trip) {
     return (
-      <DashboardLayout title="Trip detail" active="drivers">
+      <DashboardLayout title="page.tripDetail" active="drivers">
         <div className="flex flex-col gap-md">
           {back}
           <p className="text-body text-danger">{error || 'This trip could not be found.'}</p>
@@ -140,7 +140,7 @@ export default function TripDetail() {
   const minutes = minutesBetween(trip.start, trip.end);
 
   return (
-    <DashboardLayout title="Trip detail" active="drivers">
+    <DashboardLayout title="page.tripDetail" active="drivers">
       {back}
 
       <section className="bg-surface border border-default rounded-lg p-lg flex flex-col gap-lg">

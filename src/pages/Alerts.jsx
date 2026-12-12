@@ -155,7 +155,7 @@ export default function Alerts() {
   };
 
   return (
-    <DashboardLayout title="Alert history" active="alerts">
+    <DashboardLayout title="page.alertHistory" active="alerts">
       <p className="flex items-center gap-xs w-fit rounded-md border border-default bg-raised px-md py-sm text-body-sm text-secondary">
         <Info size={16} />
         Sample data. These alerts are placeholders until the backend exposes GET /alerts.

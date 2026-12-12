@@ -63,7 +63,7 @@ export default function Overview() {
 
   if (loading) {
     return (
-      <DashboardLayout title="Overview">
+      <DashboardLayout title="nav.overview">
         <p className="text-body text-secondary">Loading dashboard data...</p>
       </DashboardLayout>
     );
@@ -71,7 +71,7 @@ export default function Overview() {
 
   if (error) {
     return (
-      <DashboardLayout title="Overview">
+      <DashboardLayout title="nav.overview">
         <p className="text-body text-danger">{error}</p>
       </DashboardLayout>
     );
@@ -79,7 +79,7 @@ export default function Overview() {
 
   if (!data.setup.hasAnyTrip) {
     return (
-      <DashboardLayout title="Overview">
+      <DashboardLayout title="nav.overview">
         <p className="text-body text-secondary">
           Your dashboard fills up once your drivers start their first trips.
         </p>
@@ -138,7 +138,7 @@ export default function Overview() {
   };
 
   return (
-    <DashboardLayout title="Overview">
+    <DashboardLayout title="nav.overview">
       <AlertPopup alert={popup} onDismiss={() => setPopup(null)} />
       <div className="grid grid-cols-4 gap-md">
         {cards.map((k) => (

@@ -3,22 +3,13 @@ import { Eye, Smartphone } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Checkbox from '../components/Checkbox';
 import Button from '../components/Button';
+import { useLanguage } from '../i18n/LanguageContext';
 
 // A8.1 Settings – Alerts & detection
 
 const DETECTIONS = [
-  {
-    key: 'drowsiness',
-    title: 'Drowsiness',
-    note: 'Eyes closing for too long, slow blinking and yawning.',
-    Icon: Eye,
-  },
-  {
-    key: 'phone',
-    title: 'Phone use',
-    note: 'Phone in hand or at the ear while the car is moving.',
-    Icon: Smartphone,
-  },
+  { key: 'drowsiness', titleKey: 'settings.alerts.drowsiness', noteKey: 'settings.alerts.drowsinessNote', Icon: Eye },
+  { key: 'phone', titleKey: 'settings.alerts.phone', noteKey: 'settings.alerts.phoneNote', Icon: Smartphone },
 ];
 
 const DEFAULTS = {
@@ -29,6 +20,7 @@ const DEFAULTS = {
 };
 
 export default function SettingsAlerts() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState(DEFAULTS);
   const [saved, setSaved] = useState(false);
 
@@ -38,11 +30,11 @@ export default function SettingsAlerts() {
   };
 
   return (
-    <DashboardLayout title="Settings" active="settings">
+    <DashboardLayout title="nav.settings" active="settings">
       <section className="bg-surface border border-default rounded-lg">
-        <h2 className="text-h3 text-primary px-lg pt-lg pb-sm">What to detect</h2>
+        <h2 className='text-h3 text-primary px-lg pt-lg pb-sm'>{t('settings.alerts.title')}</h2>
         <ul>
-          {DETECTIONS.map(({ key, title, note, Icon }) => (
+          {DETECTIONS.map(({ key, titleKey, noteKey, Icon }) => (
             <li
               key={key}
               className="flex items-center gap-md px-lg py-md border-t border-default"
@@ -51,11 +43,11 @@ export default function SettingsAlerts() {
                 <Icon size={18} />
               </span>
               <div className="flex-1 min-w-0">
-                <p className="text-body-strong text-primary">{title}</p>
-                <p className="text-body-sm text-secondary">{note}</p>
+                <p className='text-body-strong text-primary'>{t(titleKey)}</p>
+                <p className='text-body-sm text-secondary'>{t(noteKey)}</p>
               </div>
               <Checkbox
-                aria-label={`Detect ${title}`}
+                aria-label={t(titleKey)}
                 checked={settings[key]}
                 onChange={(event) => update({ [key]: event.target.checked })}
               />
@@ -66,7 +58,7 @@ export default function SettingsAlerts() {
 
       <section className="bg-surface border border-default rounded-lg">
         <div className="flex items-center gap-md px-lg py-md border-t-0">
-          <span className="flex-1 text-body text-primary">Eyes closed for longer than</span>
+          <span className='flex-1 text-body text-primary'>{t('settings.alerts.eyes')}</span>
           <input
             type="range"
             min={0.5}
@@ -74,7 +66,7 @@ export default function SettingsAlerts() {
             step={0.5}
             value={settings.eyesClosed}
             onChange={(event) => update({ eyesClosed: Number(event.target.value) })}
-            aria-label="Eyes closed for longer than"
+            aria-label={t('settings.alerts.eyes')}
             className="w-[240px] accent-[rgb(var(--accent-default))]"
           />
           <span className="w-[56px] text-right text-body-sm text-secondary">
@@ -82,7 +74,7 @@ export default function SettingsAlerts() {
           </span>
         </div>
         <div className="flex items-center gap-md px-lg py-md border-t border-default">
-          <span className="flex-1 text-body text-primary">Phone in hand while moving for longer than</span>
+          <span className='flex-1 text-body text-primary'>{t('settings.alerts.phoneMoving')}</span>
           <input
             type="range"
             min={1}
@@ -90,7 +82,7 @@ export default function SettingsAlerts() {
             step={1}
             value={settings.phoneMoving}
             onChange={(event) => update({ phoneMoving: Number(event.target.value) })}
-            aria-label="Phone in hand while moving for longer than"
+            aria-label={t('settings.alerts.phoneMoving')}
             className="w-[240px] accent-[rgb(var(--accent-default))]"
           />
           <span className="w-[56px] text-right text-body-sm text-secondary">
@@ -100,7 +92,7 @@ export default function SettingsAlerts() {
       </section>
 
       <div className="flex items-center justify-end gap-sm">
-        {saved && <span className="text-body-sm text-safe mr-auto">Detection settings saved.</span>}
+        {saved && <span className='text-body-sm text-safe me-auto'>{t('settings.alerts.saved')}</span>}
         <Button
           variant="secondary"
           onClick={() => {
@@ -108,9 +100,9 @@ export default function SettingsAlerts() {
             setSaved(false);
           }}
         >
-          Cancel
+          {t('common.cancel')}
         </Button>
-        <Button onClick={() => setSaved(true)}>Save changes</Button>
+        <Button onClick={() => setSaved(true)}>{t('common.save')}</Button>
       </div>
     </DashboardLayout>
   );

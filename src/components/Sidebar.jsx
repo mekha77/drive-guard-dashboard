@@ -4,6 +4,7 @@ import { getMe, clearSession } from '../services/api';
 import { LayoutGrid, Users, Bell, ChartColumn, SlidersHorizontal, ChevronDown, LogOut } from 'lucide-react';
 import Brand from './Brand';
 import Avatar from './Avatar';
+import { useLanguage } from '../i18n/LanguageContext';
 
 
 // Figma: Sidebar 248 wide. Only Overview opens a page; the others are placeholders.
@@ -19,15 +20,16 @@ const items = [
     to: '/settings/alerts',
     chevron: true,
     children: [
-      { label: 'Alerts & detection', to: '/settings/alerts' },
-      { label: 'Notifications', to: '/settings/notifications' },
-      { label: 'Appearance', to: '/settings/appearance' },
+      { key: 'nav.settings.alerts', to: '/settings/alerts' },
+      { key: 'nav.settings.notifications', to: '/settings/notifications' },
+      { key: 'nav.settings.appearance', to: '/settings/appearance' },
     ],
   },
 ];
 
 export default function Sidebar({ active }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [admin, setAdmin] = useState(null);
 
 useEffect(() => {
@@ -49,15 +51,15 @@ useEffect(() => {
                 to={to}
                 className={`${base} ${
                   isActive
-                    ? 'bg-raised text-primary before:absolute before:left-0 before:top-[10px] before:bottom-[10px] before:w-[3px] before:rounded-full before:bg-accent'
+                    ? 'bg-raised text-primary before:absolute before:left-0 rtl:before:left-auto rtl:before:right-0 before:top-[10px] before:bottom-[10px] before:w-[3px] before:rounded-full before:bg-accent'
                     : 'text-secondary hover:bg-raised hover:text-primary'
                 }`}
               >
-                <Icon size={18} />{label}
+                <Icon size={18} />{t(`nav.${key}`)}
                 {chevron && (
                   <ChevronDown
                     size={16}
-                    className={`ml-auto transition-transform ${isActive ? 'rotate-180' : ''}`}
+                    className={`ms-auto transition-transform ${isActive ? 'rotate-180' : ''}`}
                   />
                 )}
               </NavLink>
@@ -68,12 +70,12 @@ useEffect(() => {
                       key={child.to}
                       to={child.to}
                       className={({ isActive: childActive }) =>
-                        `flex items-center h-[36px] pl-[44px] pr-md rounded-md text-body-sm ${
+                        `flex items-center h-[36px] ps-[44px] pe-md rounded-md text-body-sm ${
                           childActive ? 'text-primary' : 'text-secondary hover:text-primary'
                         }`
                       }
                     >
-                      {child.label}
+                      {t(child.key)}
                     </NavLink>
                   ))}
                 </div>
@@ -89,7 +91,7 @@ useEffect(() => {
   {admin?.name || 'Loading...'}
 </p>
 
-<p className="text-caption text-secondary truncate">
+<p dir="ltr" className="text-caption text-secondary truncate">
   {admin?.role === 'ADMIN' ? 'Fleet manager' : admin?.role || ''}
   {admin?.companyName ? ` · ${admin.companyName}` : ''}
 </p>
@@ -100,7 +102,7 @@ useEffect(() => {
             clearSession();
             navigate('/login', { replace: true });
           }}
-          aria-label="Sign out"
+          aria-label={t('nav.signOut')}
           className="text-secondary hover:text-primary"
         >
           <LogOut size={18} />

@@ -143,7 +143,7 @@ export default function Drivers({ forceError = false }) {
   const total = (data?.total ?? 0) + extra;
 
   return (
-    <DashboardLayout title="Drivers" active="drivers">
+    <DashboardLayout title="nav.drivers" active="drivers">
       <div className="flex items-end gap-md">
         <div className="flex flex-col gap-xs w-[260px] shrink-0">
           <Input

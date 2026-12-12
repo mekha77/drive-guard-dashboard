@@ -2,19 +2,20 @@ import { useState } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Button from '../components/Button';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 
 // A8.3 Settings – Appearance
 
 const THEMES = [
-  { key: 'dark', label: 'Dark' },
-  { key: 'light', label: 'Light' },
-  { key: 'system', label: 'Match system' },
+  { key: 'dark', labelKey: 'settings.appearance.dark' },
+  { key: 'light', labelKey: 'settings.appearance.light' },
+  { key: 'system', labelKey: 'settings.appearance.system' },
 ];
 
 const UNITS = [
-  { label: 'Date format', value: '20 Oct 2026' },
-  { label: 'Time', value: '24-hour (14:30)' },
-  { label: 'Distance', value: 'Kilometres' },
+  { labelKey: 'settings.appearance.dateFormat', value: '20 Oct 2026' },
+  { labelKey: 'settings.appearance.time', value: '24-hour (14:30)' },
+  { labelKey: 'settings.appearance.distance', value: 'Kilometres' },
 ];
 
 function ThemePreview({ mode }) {
@@ -38,8 +39,8 @@ function ThemePreview({ mode }) {
 
 export default function SettingsAppearance() {
   const { theme, setTheme } = useTheme();
+  const { lang, setLang, t } = useLanguage();
   const [mode, setMode] = useState(theme);
-  const [language, setLanguage] = useState('en');
   const [saved, setSaved] = useState(false);
 
   const chooseTheme = (next) => {
@@ -54,16 +55,14 @@ export default function SettingsAppearance() {
   };
 
   return (
-    <DashboardLayout title="Settings" active="settings">
+    <DashboardLayout title="nav.settings" active="settings">
       <section className="bg-surface border border-default rounded-lg">
         <div className="px-lg pt-lg pb-md">
-          <h2 className="text-h3 text-primary">Theme</h2>
-          <p className="text-body-sm text-secondary mt-2xs">
-            Dark is the default. It’s easier on the eyes for night shifts.
-          </p>
+          <h2 className="text-h3 text-primary">{t('settings.appearance.theme')}</h2>
+          <p className="text-body-sm text-secondary mt-2xs">{t('settings.appearance.themeNote')}</p>
         </div>
         <div className="grid grid-cols-3 gap-md px-lg pb-lg">
-          {THEMES.map(({ key, label }) => {
+          {THEMES.map(({ key, labelKey }) => {
             const selected = mode === key;
             return (
               <button
@@ -86,7 +85,7 @@ export default function SettingsAppearance() {
                   >
                     {selected && <span className="w-[7px] h-[7px] rounded-full bg-accent" />}
                   </span>
-                  <span className="text-label text-primary">{label}</span>
+                  <span className="text-label text-primary">{t(labelKey)}</span>
                 </span>
               </button>
             );
@@ -96,10 +95,8 @@ export default function SettingsAppearance() {
 
       <section className="bg-surface border border-default rounded-lg">
         <div className="px-lg pt-lg pb-md">
-          <h2 className="text-h3 text-primary">Language</h2>
-          <p className="text-body-sm text-secondary mt-2xs">
-            Arabic switches the dashboard to right-to-left.
-          </p>
+          <h2 className="text-h3 text-primary">{t('settings.appearance.language')}</h2>
+          <p className="text-body-sm text-secondary mt-2xs">{t('settings.appearance.languageNote')}</p>
         </div>
         <div className="flex items-center gap-sm px-lg pb-lg">
           {[
@@ -110,12 +107,12 @@ export default function SettingsAppearance() {
               key={key}
               type="button"
               onClick={() => {
-                setLanguage(key);
+                setLang(key);
                 setSaved(false);
               }}
-              aria-pressed={language === key}
+              aria-pressed={lang === key}
               className={`h-[40px] min-w-[96px] px-md rounded-md border text-label transition-colors ${
-                language === key
+                lang === key
                   ? 'border-strong bg-raised text-primary'
                   : 'border-default bg-surface text-secondary hover:text-primary'
               }`}
@@ -127,33 +124,32 @@ export default function SettingsAppearance() {
       </section>
 
       <section className="bg-surface border border-default rounded-lg">
-        <h2 className="text-h3 text-primary px-lg pt-lg pb-sm">Date and units</h2>
+        <h2 className="text-h3 text-primary px-lg pt-lg pb-sm">{t('settings.appearance.units')}</h2>
         <ul>
-          {UNITS.map(({ label, value }) => (
+          {UNITS.map(({ labelKey, value }) => (
             <li
-              key={label}
+              key={labelKey}
               className="flex items-center gap-md px-lg py-md border-t border-default"
             >
-              <span className="flex-1 text-body text-primary">{label}</span>
-              <span className="text-body-sm text-secondary">{value}</span>
+              <span className="flex-1 text-body text-primary">{t(labelKey)}</span>
+              <span dir="ltr" className="text-body-sm text-secondary">{value}</span>
             </li>
           ))}
         </ul>
       </section>
 
       <div className="flex items-center justify-end gap-sm">
-        {saved && <span className="text-body-sm text-safe mr-auto">Appearance settings saved.</span>}
+        {saved && <span className="text-body-sm text-safe me-auto">{t('settings.appearance.saved')}</span>}
         <Button
           variant="secondary"
           onClick={() => {
             setMode(theme);
-            setLanguage('en');
             setSaved(false);
           }}
         >
-          Cancel
+          {t('common.cancel')}
         </Button>
-        <Button onClick={() => setSaved(true)}>Save changes</Button>
+        <Button onClick={() => setSaved(true)}>{t('common.save')}</Button>
       </div>
     </DashboardLayout>
   );

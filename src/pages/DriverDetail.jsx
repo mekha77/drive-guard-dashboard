@@ -105,7 +105,7 @@ export default function DriverDetail() {
 
   if (loading) {
     return (
-      <DashboardLayout title="Driver detail" active="drivers">
+      <DashboardLayout title="page.driverDetail" active="drivers">
         <p className="text-body text-secondary">Loading driver…</p>
       </DashboardLayout>
     );
@@ -113,7 +113,7 @@ export default function DriverDetail() {
 
   if (error || !driver) {
     return (
-      <DashboardLayout title="Driver detail" active="drivers">
+      <DashboardLayout title="page.driverDetail" active="drivers">
         <div className="flex flex-col gap-md">
           {back}
           <p className="text-body text-danger">{error || 'This driver could not be found.'}</p>
@@ -123,7 +123,7 @@ export default function DriverDetail() {
   }
 
   return (
-    <DashboardLayout title="Driver detail" active="drivers">
+    <DashboardLayout title="page.driverDetail" active="drivers">
       {back}
 
       <section className="bg-surface border border-default rounded-lg p-lg flex flex-col gap-lg">
