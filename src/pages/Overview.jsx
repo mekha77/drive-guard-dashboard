@@ -98,7 +98,7 @@ export default function Overview() {
       tone: 'neutral',
     },
     {
-      label: `${t('ov.avgRisk')} · ${kpis.averageRisk.level}`,
+      label: `${t('ov.avgRisk')} · ${t('level.' + String(kpis.averageRisk.level).toLowerCase())}`,
       value: kpis.averageRisk.value,
       change: `${sign(kpis.averageRisk.changeVsLastWeek)} ${t('ov.vsLastWeek')}`,
       tone: kpis.averageRisk.changeVsLastWeek <= 0 ? 'good' : 'bad',

@@ -1,4 +1,5 @@
 import { CircleCheck, TriangleAlert, CircleAlert, Clock } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const levels = {
   LOW: {
@@ -25,15 +26,17 @@ const levels = {
 };
 
 export default function StatusBadge({ level, score }) {
+  const { t } = useLanguage();
   const normalizedLevel = String(level || '').toUpperCase();
 
   const status = levels[normalizedLevel] || {
     cls: 'bg-raised text-secondary',
-    label: 'Unknown',
+    label: t('level.unknown'),
     Icon: TriangleAlert,
   };
 
-  const { cls, label, Icon } = status;
+  const { cls, Icon } = status;
+  const label = levels[normalizedLevel] ? t('level.' + normalizedLevel.toLowerCase()) : status.label;
 
   return (
     <span className={`inline-flex items-center justify-center gap-xs w-badge h-badge rounded-full text-label ${cls}`}>
