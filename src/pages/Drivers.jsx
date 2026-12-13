@@ -196,21 +196,7 @@ export default function Drivers({ forceError = false }) {
       <AddDriverModal
         open={adding}
         onClose={() => setAdding(false)}
-        onInvite={(driver) => setInvited((list) => [
-          {
-            id: `invite-${driver.phone}`,
-            name: driver.name,
-            lastTrip: '',
-            lastTripAt: '',
-            trips: 0,
-            alerts: 0,
-            risk: null,
-            level: null,
-            onRoad: false,
-            pending: true,
-          },
-          ...list.filter((row) => row.id !== `invite-${driver.phone}`),
-        ])}
+        onInvite={() => setAttempt((n) => n + 1)}
       />
     </DashboardLayout>
   );

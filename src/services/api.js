@@ -103,3 +103,8 @@ export function getMe() {
 export function getAlerts({ days = 30 } = {}) {
   return request(`/alerts?days=${days}`);
 }
+
+// POST /drivers creates the driver as INVITE_PENDING and returns { driver, inviteCode, inviteLink }.
+export function addDriver({ name, phone, vehicle, plate, shift }) {
+  return request('/drivers', { method: 'POST', body: { name, phone, vehicle, plate, shift } });
+}

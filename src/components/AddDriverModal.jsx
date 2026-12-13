@@ -5,23 +5,19 @@ import Input from './Input';
 import Button from './Button';
 import SegmentedControl from './SegmentedControl';
 import { shifts } from '../data/drivers';
+import { addDriver } from '../services/api';
 
 const emptyForm = { name: '', phone: '', vehicle: '', plate: '', shift: 'MORNING' };
 
-// Same invite code every time for the same phone, so the link does not change
-// while the modal is open. Shape matches the Figma sample: 4 characters, dash, 2.
-function inviteCode(seed) {
-  let hash = 7;
-  for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) % 2176782336;
-  const code = hash.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-  return `${code.slice(0, 4)}-${code.slice(4)}`;
-}
+
 
 export default function AddDriverModal({ open, onClose, onInvite }) {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
 
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
 
@@ -31,9 +27,10 @@ export default function AddDriverModal({ open, onClose, onInvite }) {
     setForm(emptyForm);
     setErrors({});
     setCopied(false);
+    setServerError('');
   };
 
-  const send = (event) => {
+  const send = async (event) => {
     event.preventDefault();
     const next = {};
     if (!form.name.trim()) next.name = 'Enter the driver name';
@@ -41,9 +38,19 @@ export default function AddDriverModal({ open, onClose, onInvite }) {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    const link = `driveguard.app/join/${inviteCode(form.phone.trim())}`;
-    setSent({ ...form, link });
-    onInvite?.({ ...form, link });
+    setSubmitting(true);
+    setServerError('');
+    try {
+      const res = await addDriver({ ...form, name: form.name.trim(), phone: form.phone.trim() });
+      const done = { ...form, link: res.inviteLink };
+      setSent(done);
+      onInvite?.(done);
+    } catch (err) {
+      if (err.code === 'PHONE_TAKEN') setErrors({ phone: err.message });
+      else setServerError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const copy = async () => {
@@ -63,9 +70,9 @@ export default function AddDriverModal({ open, onClose, onInvite }) {
             <CircleCheck size={20} />
           </span>
           <div className="flex flex-col gap-xs">
-            <h2 className="text-h3 text-primary">Invite sent to {sent.name}</h2>
+            <h2 className="text-h3 text-primary">Invite created for {sent.name}</h2>
             <p className="text-body-sm text-secondary">
-              She’ll get an SMS with a link to install Drive Guard. She shows as “Invite pending” in Drivers until she finishes setup.
+              Send them this link to install Drive Guard and finish setup. They show as Invite pending in Drivers until they do.
             </p>
           </div>
           <div className="flex items-center gap-sm w-full h-tap-large pl-md pr-2xs rounded-md border border-default bg-canvas/60">
@@ -108,9 +115,11 @@ export default function AddDriverModal({ open, onClose, onInvite }) {
           </div>
         </div>
 
+        {serverError && <p role="alert" className="text-caption text-danger">{serverError}</p>}
+
         <div className="flex justify-end gap-sm">
           <Button type="button" variant="secondary" onClick={close}>Cancel</Button>
-          <Button type="submit">Send invite</Button>
+          <Button type="submit" disabled={submitting}>{submitting ? 'Creating...' : 'Create invite'}</Button>
         </div>
       </form>
     </Modal>
