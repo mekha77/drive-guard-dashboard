@@ -108,3 +108,20 @@ export function getAlerts({ days = 30 } = {}) {
 export function addDriver({ name, phone, vehicle, plate, shift }) {
   return request('/drivers', { method: 'POST', body: { name, phone, vehicle, plate, shift } });
 }
+
+// GET /reports?period=WEEK|MONTH|CUSTOM&date=YYYY-MM-DD (date only for CUSTOM, a single day)
+export function getReport({ period = 'WEEK', date = '' } = {}) {
+  const params = new URLSearchParams({ period });
+  if (period === 'CUSTOM' && date) params.set('date', date);
+  return request(`/reports?${params.toString()}`);
+}
+
+// GET /settings returns { drowsiness, phone, eyesClosed, phoneMoving, popup, daily, weekly }
+export function getSettings() {
+  return request('/settings');
+}
+
+// PATCH /settings: send only the fields that changed; returns the full settings object
+export function updateSettings(patch) {
+  return request('/settings', { method: 'PATCH', body: patch });
+}

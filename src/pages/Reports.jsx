@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -12,9 +13,9 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import SegmentedControl from '../components/SegmentedControl';
 import StatusBadge from '../components/StatusBadge';
 import Button from '../components/Button';
+import { getReport, updateSettings } from '../services/api';
 
-// A4 Reports – fleet performance and safety insights.
-// Figures are sample dashboard data, same as the other pages.
+// A4 Reports: fleet performance and safety insights, read from GET /reports.
 
 const PERIODS = [
   { value: 'WEEK', label: 'Week' },
@@ -22,57 +23,37 @@ const PERIODS = [
   { value: 'CUSTOM', label: 'Custom' },
 ];
 
-const RANGES = {
-  WEEK: '13 – 19 Oct 2026',
-  MONTH: '1 – 31 Oct 2026',
-};
-
-const DAILY = [
-  { day: 'Mon', drowsiness: 28, phone: 16 },
-  { day: 'Tue', drowsiness: 24, phone: 14 },
-  { day: 'Wed', drowsiness: 16, phone: 15 },
-  { day: 'Thu', drowsiness: 26, phone: 25 },
-  { day: 'Fri', drowsiness: 21, phone: 18 },
-  { day: 'Sat', drowsiness: 14, phone: 6 },
-  { day: 'Sun', drowsiness: 17, phone: 15 },
-];
-
-const TYPE_ROWS = [
-  { name: 'Drowsiness', count: 62, color: 'rgb(var(--danger-default))' },
-  { name: 'Phone use', count: 42, color: 'rgb(var(--warning-default))' },
-];
-
-const COACHING = [
-  {
-    initials: 'OK',
-    name: 'Omar Khaled',
-    note: '11 drowsiness alerts, most before 08:00',
-    delta: '+21 this week',
-    level: 'HIGH',
-    score: 82,
-  },
-  {
-    initials: 'YA',
-    name: 'Youssef Ali',
-    note: 'Phone use on Ring Road, 8 times',
-    delta: '+9 this week',
-    level: 'HIGH',
-    score: 74,
-  },
-  {
-    initials: 'KN',
-    name: 'Karim Nabil',
-    note: 'Warnings rising on evening shifts',
-    delta: '+5 this week',
-    level: 'MEDIUM',
-    score: 58,
-  },
-];
+const PREVIOUS = { WEEK: 'last week', MONTH: 'last month', CUSTOM: 'the day before' };
+const COACH_TITLE = { WEEK: 'this week', MONTH: 'this month', CUSTOM: 'on this day' };
 
 const CHART_HEIGHT = 200;
 
-function StatCard({ label, value, suffix, change, direction }) {
-  const Icon = direction === 'down' ? ArrowDownRight : ArrowUpRight;
+// "2026-10-13" is a calendar date, so it is read and shown as UTC to avoid shifting a day.
+const asDate = (iso) => new Date(`${iso}T00:00:00Z`);
+const fmt = (iso, options) => asDate(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
+
+function rangeLabel(from, to) {
+  if (from === to) return fmt(from, { day: 'numeric', month: 'short', year: 'numeric' });
+  return `${fmt(from, { day: 'numeric', month: 'short' })} – ${fmt(to, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+
+const initials = (name) =>
+  name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+
+const titleCase = (text) => text.charAt(0) + text.slice(1).toLowerCase();
+
+// goodWhen: which direction is an improvement for this number.
+function StatCard({ label, value, suffix, change, goodWhen }) {
+  let note = 'No earlier data to compare';
+  let Icon = null;
+  let tone = 'text-secondary';
+  if (change) {
+    note = change.text;
+    if (change.amount !== 0) {
+      Icon = change.amount > 0 ? ArrowUpRight : ArrowDownRight;
+      tone = (change.amount > 0) === (goodWhen === 'up') ? 'text-safe' : 'text-danger';
+    }
+  }
   return (
     <div className="flex flex-col gap-xs bg-surface border border-default rounded-lg p-lg">
       <p className="text-overline uppercase text-secondary">{label}</p>
@@ -80,16 +61,21 @@ function StatCard({ label, value, suffix, change, direction }) {
         {value}
         {suffix && <span className="text-h3 text-secondary"> {suffix}</span>}
       </p>
-      <p className="flex items-center gap-2xs text-body-sm text-safe">
-        <Icon size={14} />
-        {change}
+      <p className={`flex items-center gap-2xs text-body-sm ${tone}`}>
+        {Icon && <Icon size={14} />}
+        {note}
       </p>
     </div>
   );
 }
 
-function DailyBars() {
-  const max = Math.max(...DAILY.map((d) => d.drowsiness + d.phone));
+function DailyBars({ days, period }) {
+  const max = Math.max(1, ...days.map((d) => d.drowsiness + d.phone));
+  const label = (date) => {
+    if (period === 'WEEK') return fmt(date, { weekday: 'short' });
+    if (period === 'MONTH') return fmt(date, { day: 'numeric' });
+    return fmt(date, { day: 'numeric', month: 'short' });
+  };
   return (
     <div
       className="flex items-end justify-between gap-sm pt-lg"
@@ -97,20 +83,21 @@ function DailyBars() {
       role="img"
       aria-label="Alerts by day, stacked by alert type"
     >
-      {DAILY.map(({ day, drowsiness, phone }) => {
+      {days.map(({ date, drowsiness, phone }) => {
         const total = drowsiness + phone;
         const totalHeight = Math.round((total / max) * CHART_HEIGHT);
-        const drowsyHeight = Math.round((drowsiness / total) * totalHeight);
+        const drowsyHeight = total ? Math.round((drowsiness / total) * totalHeight) : 0;
         return (
-          <div key={day} className="flex-1 flex flex-col items-center justify-end gap-xs h-full">
+          <div key={date} className="flex-1 flex flex-col items-center justify-end gap-xs h-full">
             <div
               className="w-full max-w-[32px] flex flex-col justify-end rounded-t-sm overflow-hidden"
               style={{ height: totalHeight }}
+              title={`${total} alerts`}
             >
               <div style={{ height: totalHeight - drowsyHeight, background: 'rgb(var(--warning-default))' }} />
               <div style={{ height: drowsyHeight, background: 'rgb(var(--danger-default))' }} />
             </div>
-            <span className="text-caption text-secondary">{day}</span>
+            <span className="text-caption text-secondary">{label(date)}</span>
           </div>
         );
       })}
@@ -118,11 +105,15 @@ function DailyBars() {
   );
 }
 
-function TypeBars() {
-  const max = Math.max(...TYPE_ROWS.map((row) => row.count));
+function TypeBars({ counts }) {
+  const rows = [
+    { name: 'Drowsiness', count: counts.drowsiness, color: 'rgb(var(--danger-default))' },
+    { name: 'Phone use', count: counts.phone, color: 'rgb(var(--warning-default))' },
+  ];
+  const max = Math.max(1, ...rows.map((row) => row.count));
   return (
     <div className="flex flex-col gap-md">
-      {TYPE_ROWS.map(({ name, count, color }) => (
+      {rows.map(({ name, count, color }) => (
         <div key={name} className="flex flex-col gap-xs">
           <div className="flex items-baseline justify-between gap-md">
             <span className="text-body-sm text-primary">{name}</span>
@@ -141,22 +132,60 @@ function TypeBars() {
 }
 
 export default function Reports() {
+  const navigate = useNavigate();
   const [period, setPeriod] = useState('WEEK');
   const [customDate, setCustomDate] = useState('');
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scheduled, setScheduled] = useState(false);
+  const [scheduleError, setScheduleError] = useState('');
 
-  const rangeLabel = useMemo(() => {
-    if (period === 'CUSTOM') {
-      if (!customDate) return 'Choose a date';
-      return new Date(customDate).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
+  useEffect(() => {
+    if (period === 'CUSTOM' && !customDate) {
+      setReport(null);
+      setError('');
+      setLoading(false);
+      return undefined;
     }
-    return RANGES[period];
+
+    let alive = true;
+    setLoading(true);
+    setError('');
+    getReport({ period, date: customDate })
+      .then((res) => { if (alive) setReport(res); })
+      .catch((err) => { if (alive) { setReport(null); setError(err.message); } })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
   }, [period, customDate]);
+
+  const confirmSchedule = async () => {
+    setScheduleError('');
+    try {
+      await updateSettings({ weekly: true });
+      setScheduled(true);
+      setScheduleOpen(false);
+    } catch (err) {
+      setScheduleError(err.message);
+    }
+  };
+
+  const label = report
+    ? rangeLabel(report.from, report.to)
+    : period === 'CUSTOM' ? 'Choose a date' : '…';
+  const vs = PREVIOUS[period];
+
+  const pctChange = (kpi) =>
+    kpi.changePct === null
+      ? null
+      : { amount: kpi.changePct, text: `${kpi.changePct > 0 ? '+' : ''}${kpi.changePct}% vs ${vs}` };
+
+  const kpis = report?.kpis;
+  const risk = kpis?.fleetRisk;
+  const riskChange = risk && risk.change !== null
+    ? { amount: risk.change, text: `${risk.change > 0 ? 'Up' : risk.change < 0 ? 'Down' : 'No change'}${risk.change ? ` ${Math.abs(risk.change)}` : ''} vs ${vs}` }
+    : null;
 
   return (
     <DashboardLayout title="nav.reports" active="reports">
@@ -174,7 +203,7 @@ export default function Reports() {
           ) : (
             <span className="inline-flex items-center gap-xs h-[36px] px-sm rounded-md bg-surface border border-default text-body-sm text-secondary">
               <CalendarDays size={16} />
-              {rangeLabel}
+              {label}
             </span>
           )}
         </div>
@@ -194,15 +223,9 @@ export default function Reports() {
           <div className="flex-1">
             <p className="text-body-strong text-primary">Schedule report email</p>
             <p className="text-body-sm text-secondary">A weekly report will be prepared for your fleet team.</p>
+            {scheduleError && <p className="text-body-sm text-danger">{scheduleError}</p>}
           </div>
-          <Button
-            onClick={() => {
-              setScheduled(true);
-              setScheduleOpen(false);
-            }}
-          >
-            Confirm schedule
-          </Button>
+          <Button onClick={confirmSchedule}>Confirm schedule</Button>
           <button
             type="button"
             aria-label="Close"
@@ -216,76 +239,104 @@ export default function Reports() {
 
       {scheduled && <p className="text-body-sm text-safe">Weekly report schedule saved.</p>}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md">
-        <StatCard label="Trips" value="846" change="+6% vs last week" direction="up" />
-        <StatCard label="Distance" value="12,480" suffix="km" change="+4% vs last week" direction="up" />
-        <StatCard label="Alerts per 100 KM" value="0.38" change="Down 12% vs last week" direction="down" />
-        <StatCard label="Fleet risk" value="41" suffix="· Low" change="Down 3 vs last week" direction="down" />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-md">
-        <section className="bg-surface border border-default rounded-lg p-lg">
-          <div className="flex items-start justify-between gap-md flex-wrap">
-            <h3 className="text-h3 text-primary">Alerts by day</h3>
-            <div className="flex items-center gap-md">
-              <span className="inline-flex items-center gap-xs text-caption text-secondary">
-                <span className="w-2 h-2 rounded-full" style={{ background: 'rgb(var(--danger-default))' }} />
-                Drowsiness
-              </span>
-              <span className="inline-flex items-center gap-xs text-caption text-secondary">
-                <span className="w-2 h-2 rounded-full" style={{ background: 'rgb(var(--warning-default))' }} />
-                Phone use
-              </span>
-            </div>
+      {error ? (
+        <p className="text-body text-secondary">{error}</p>
+      ) : loading ? (
+        <p className="text-body text-secondary">Loading…</p>
+      ) : !report ? (
+        <p className="text-body text-secondary">Pick a date to see its report.</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md">
+            <StatCard label="Trips" value={kpis.trips.value.toLocaleString('en-US')} change={pctChange(kpis.trips)} goodWhen="up" />
+            <StatCard label="Distance" value={kpis.distanceKm.value.toLocaleString('en-US')} suffix="km" change={pctChange(kpis.distanceKm)} goodWhen="up" />
+            <StatCard label="Alerts per 100 KM" value={kpis.alertsPer100Km.value} change={pctChange(kpis.alertsPer100Km)} goodWhen="down" />
+            <StatCard
+              label="Fleet risk"
+              value={risk.value ?? '—'}
+              suffix={risk.level ? `· ${titleCase(risk.level)}` : undefined}
+              change={riskChange}
+              goodWhen="down"
+            />
           </div>
-          <DailyBars />
-        </section>
 
-        <section className="bg-surface border border-default rounded-lg p-lg flex flex-col gap-lg">
-          <h3 className="text-h3 text-primary">Alerts by type</h3>
-          <TypeBars />
-          <div className="border-t border-default pt-lg flex flex-col gap-xs">
-            <p className="text-overline uppercase text-secondary">Peak time</p>
-            <p className="text-h2 text-primary">06:00 – 08:00</p>
-            <p className="text-body-sm text-secondary">
-              41% of drowsiness alerts happen on early morning shifts.
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <section className="bg-surface border border-default rounded-lg p-lg">
-        <div className="flex items-start justify-between gap-md flex-wrap">
-          <h3 className="text-h3 text-primary">Drivers to coach this week</h3>
-          <span className="text-caption text-secondary">Sorted by change in risk</span>
-        </div>
-
-        <ul className="flex flex-col mt-sm">
-          {COACHING.map((driver) => (
-            <li
-              key={driver.name}
-              className="flex items-center gap-md py-md border-t border-default flex-wrap"
-            >
-              <span className="w-8 h-8 rounded-full bg-raised text-secondary grid place-items-center text-caption shrink-0">
-                {driver.initials}
-              </span>
-              <div className="flex-1 min-w-[180px]">
-                <p className="text-body-strong text-primary">{driver.name}</p>
-                <p className="text-body-sm text-secondary">{driver.note}</p>
+          <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-md">
+            <section className="bg-surface border border-default rounded-lg p-lg">
+              <div className="flex items-start justify-between gap-md flex-wrap">
+                <h3 className="text-h3 text-primary">Alerts by day</h3>
+                <div className="flex items-center gap-md">
+                  <span className="inline-flex items-center gap-xs text-caption text-secondary">
+                    <span className="w-2 h-2 rounded-full" style={{ background: 'rgb(var(--danger-default))' }} />
+                    Drowsiness
+                  </span>
+                  <span className="inline-flex items-center gap-xs text-caption text-secondary">
+                    <span className="w-2 h-2 rounded-full" style={{ background: 'rgb(var(--warning-default))' }} />
+                    Phone use
+                  </span>
+                </div>
               </div>
-              <span className="text-body-sm text-danger ml-auto">{driver.delta}</span>
-              <StatusBadge level={driver.level} score={driver.score} />
-              <button
-                type="button"
-                onClick={() => window.alert(`Coaching details for ${driver.name}`)}
-                className="inline-flex items-center gap-2xs text-body-sm text-accent-text hover:underline"
-              >
-                Coach <ChevronRight size={14} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+              <DailyBars days={report.alertsByDay} period={report.period} />
+            </section>
+
+            <section className="bg-surface border border-default rounded-lg p-lg flex flex-col gap-lg">
+              <h3 className="text-h3 text-primary">Alerts by type</h3>
+              <TypeBars counts={report.alertsByType} />
+              <div className="border-t border-default pt-lg flex flex-col gap-xs">
+                <p className="text-overline uppercase text-secondary">Peak time</p>
+                {report.peakTime ? (
+                  <>
+                    <p className="text-h2 text-primary">{report.peakTime.from} – {report.peakTime.to}</p>
+                    <p className="text-body-sm text-secondary">
+                      {report.peakTime.sharePct}% of drowsiness alerts happen in this window.
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-body-sm text-secondary">No drowsiness alerts in this period.</p>
+                )}
+              </div>
+            </section>
+          </div>
+
+          <section className="bg-surface border border-default rounded-lg p-lg">
+            <div className="flex items-start justify-between gap-md flex-wrap">
+              <h3 className="text-h3 text-primary">Drivers to coach {COACH_TITLE[report.period]}</h3>
+              <span className="text-caption text-secondary">Sorted by change in risk</span>
+            </div>
+
+            {report.coaching.length === 0 ? (
+              <p className="text-body-sm text-secondary mt-sm">No driver needs coaching in this period.</p>
+            ) : (
+              <ul className="flex flex-col mt-sm">
+                {report.coaching.map((driver) => (
+                  <li
+                    key={driver.id}
+                    className="flex items-center gap-md py-md border-t border-default flex-wrap"
+                  >
+                    <span className="w-8 h-8 rounded-full bg-raised text-secondary grid place-items-center text-caption shrink-0">
+                      {initials(driver.name)}
+                    </span>
+                    <div className="flex-1 min-w-[180px]">
+                      <p className="text-body-strong text-primary">{driver.name}</p>
+                      <p className="text-body-sm text-secondary">{driver.note}</p>
+                    </div>
+                    <span className="text-body-sm text-danger ml-auto">
+                      {driver.delta === null ? 'No earlier data' : `+${driver.delta} vs ${vs}`}
+                    </span>
+                    <StatusBadge level={driver.level} score={driver.score} />
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/drivers/${driver.id}`)}
+                      className="inline-flex items-center gap-2xs text-body-sm text-accent-text hover:underline"
+                    >
+                      Coach <ChevronRight size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
     </DashboardLayout>
   );
 }

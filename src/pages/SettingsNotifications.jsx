@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Checkbox from '../components/Checkbox';
 import Button from '../components/Button';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getSettings, updateSettings } from '../services/api';
 
 // A8.2 Settings – Notifications
 
@@ -17,12 +18,56 @@ const DEFAULTS = { popup: true, daily: true, weekly: true };
 export default function SettingsNotifications() {
   const { t } = useLanguage();
   const [settings, setSettings] = useState(DEFAULTS);
+  const [base, setBase] = useState(DEFAULTS); // last values the server has
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+
+  const KEYS = ['popup', 'daily', 'weekly'];
+  const pick = (source) => Object.fromEntries(KEYS.map((key) => [key, source[key]]));
+
+  useEffect(() => {
+    let alive = true;
+    getSettings()
+      .then((res) => {
+        if (!alive) return;
+        setSettings(pick(res));
+        setBase(pick(res));
+      })
+      .catch((err) => { if (alive) setError(err.message); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      const res = await updateSettings(settings);
+      setSettings(pick(res));
+      setBase(pick(res));
+      setSaved(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const update = (patch) => {
     setSettings((current) => ({ ...current, ...patch }));
     setSaved(false);
+    setError('');
   };
+
+  if (loading) {
+    return (
+      <DashboardLayout title="nav.settings" active="settings">
+        <p className="text-body text-secondary">{error || t('common.loading')}</p>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout title="nav.settings" active="settings">
@@ -46,17 +91,19 @@ export default function SettingsNotifications() {
       </section>
 
       <div className="flex items-center justify-end gap-sm">
+        {error && <span className='text-body-sm text-danger me-auto'>{error}</span>}
         {saved && <span className='text-body-sm text-safe me-auto'>{t('settings.notifications.saved')}</span>}
         <Button
           variant="secondary"
           onClick={() => {
-            setSettings(DEFAULTS);
+            setSettings(base);
             setSaved(false);
+            setError('');
           }}
         >
           {t('common.cancel')}
         </Button>
-        <Button onClick={() => setSaved(true)}>{t('common.save')}</Button>
+        <Button onClick={save} disabled={saving}>{t('common.save')}</Button>
       </div>
     </DashboardLayout>
   );
