@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -133,15 +133,23 @@ function TypeBars({ counts }) {
 
 export default function Reports() {
   const navigate = useNavigate();
-  const [period, setPeriod] = useState('WEEK');
-  const [customDate, setCustomDate] = useState('');
+  const [searchParams] = useSearchParams();
+  const dateParam = /^\d{4}-\d{2}-\d{2}$/.test(searchParams.get('date') || '') ? searchParams.get('date') : '';
+  const [period, setPeriod] = useState(dateParam ? 'CUSTOM' : 'WEEK');
+    const [customDate, setCustomDate] = useState(dateParam);
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scheduled, setScheduled] = useState(false);
   const [scheduleError, setScheduleError] = useState('');
-
+    // A new ?date= link (from the top bar) while this page is already open.
+  useEffect(() => {
+    if (dateParam) {
+      setPeriod('CUSTOM');
+      setCustomDate(dateParam);
+    }
+  }, [dateParam]);
   useEffect(() => {
     if (period === 'CUSTOM' && !customDate) {
       setReport(null);

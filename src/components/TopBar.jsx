@@ -256,14 +256,44 @@ function Notifications() {
 
 export default function TopBar({ title }) {
   const { t } = useLanguage();
-  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const navigate = useNavigate();
+  const picker = useRef(null);
+  const now = new Date();
+  const today = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const todayIso = now.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); // YYYY-MM-DD
+
+  // Pick a day and its report opens in Reports > Custom.
+  const openPicker = () => {
+    const input = picker.current;
+    if (!input) return;
+    if (typeof input.showPicker === 'function') input.showPicker();
+    else input.click();
+  };
+
   return (
     <header className="h-[72px] shrink-0 flex items-center gap-md px-xl border-b border-default">
       <h1 className="flex-1 text-h2 text-primary">{t(title)}</h1>
       <DriverSearch />
-      <button type="button" className="flex items-center gap-xs h-[44px] px-md rounded-md border border-default bg-surface text-label text-primary">
-        <Calendar size={16} />{t('topbar.today')}, {today}
-      </button>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={openPicker}
+          className="flex items-center gap-xs h-[44px] px-md rounded-md border border-default bg-surface text-label text-primary"
+        >
+          <Calendar size={16} />{t('topbar.today')}, {today}
+        </button>
+        <input
+          ref={picker}
+          type="date"
+          max={todayIso}
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            if (event.target.value) navigate(`/reports?date=${event.target.value}`);
+          }}
+          className="absolute start-0 top-full w-0 h-0 opacity-0 pointer-events-none"
+        />
+      </div>
       <ThemeSwitch />
       <Notifications />
     </header>
