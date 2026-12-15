@@ -15,6 +15,10 @@ export const strings = {
 
     'topbar.search': 'Search drivers',
     'topbar.today': 'Today',
+    'topbar.noDrivers': 'No matching drivers',
+    'topbar.notifications': 'Notifications',
+    'topbar.noAlerts': 'No recent alerts',
+    'topbar.viewAll': 'View all alerts',
     'page.alertHistory': 'Alert history',
     'page.tripDetail': 'Trip detail',
     'page.driverDetail': 'Driver detail',
@@ -172,6 +176,10 @@ export const strings = {
 
     'topbar.search': 'ابحث عن سائق',
     'topbar.today': 'اليوم',
+    'topbar.noDrivers': 'لا يوجد سائقون مطابقون',
+    'topbar.notifications': 'التنبيهات',
+    'topbar.noAlerts': 'لا توجد تنبيهات حديثة',
+    'topbar.viewAll': 'عرض كل التنبيهات',
     'page.alertHistory': 'سجل التنبيهات',
     'page.tripDetail': 'تفاصيل الرحلة',
     'page.driverDetail': 'تفاصيل السائق',
