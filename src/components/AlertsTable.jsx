@@ -6,13 +6,13 @@ const typeIcon = { Drowsiness: EyeOff, 'Phone use': Smartphone };
 const typeKey = { Drowsiness: 'type.drowsiness', 'Phone use': 'type.phone' };
 const th = 'px-md text-left text-overline uppercase text-secondary font-semibold';
 
-export default function AlertsTable({ rows, onOpenTrip }) {
+export default function AlertsTable({ rows, onOpenTrip, onOpenHistory }) {
   const { t } = useLanguage();
   return (
     <div className="bg-surface border border-default rounded-lg p-lg">
       <div className="flex justify-between items-center mb-md">
         <h3 className="text-h3 text-primary">{t('ov.recentAlerts')}</h3>
-        <button type="button" className="text-label text-secondary hover:text-primary">{t('ov.openHistory')}</button>
+                <button type="button" onClick={() => onOpenHistory?.()} className="text-label text-secondary hover:text-primary">{t('ov.openHistory')}</button>
       </div>
       <div className="overflow-x-auto rounded-md border border-default">
         <table className="w-full">

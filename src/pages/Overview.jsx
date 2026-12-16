@@ -149,10 +149,10 @@ export default function Overview() {
 
       <div className="flex gap-md items-start">
         <RiskChart data={riskTrend} className="flex-[712]" />
-        <TopDrivers drivers={data.topRiskDrivers} onOpen={openDriver} className="flex-[400]" />
+        <TopDrivers drivers={data.topRiskDrivers} onOpen={openDriver} onViewAll={() => navigate('/drivers')} className="flex-[400]" />
       </div>
 
-      <AlertsTable rows={recentAlerts} onOpenTrip={openTrip} />
+           <AlertsTable rows={recentAlerts} onOpenTrip={openTrip} onOpenHistory={() => navigate('/alerts')} />
     </DashboardLayout>
   );
 }
