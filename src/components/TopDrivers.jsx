@@ -2,13 +2,13 @@ import { ChevronRight } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import { useLanguage } from '../i18n/LanguageContext';
 
-export default function TopDrivers({ drivers = [], onOpen, className = '' }) {
+export default function TopDrivers({ drivers = [], onOpen, onViewAll, className = '' }) {
   const { t } = useLanguage();
   return (
     <div className={`bg-surface border border-default rounded-lg p-lg ${className}`}>
       <div className="flex justify-between items-center mb-md">
         <h3 className="text-h3 text-primary">{t('ov.topDrivers')}</h3>
-        <button type="button" className="text-label text-secondary hover:text-primary">
+                   <button type="button" onClick={() => onViewAll?.()} className="text-label text-secondary hover:text-primary">
           {t('ov.viewAll')}
         </button>
       </div>
